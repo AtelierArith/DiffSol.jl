@@ -39,7 +39,9 @@ diffsol-c + diffsol + diffsl     the solver, runtime-typed and JIT-compiled
 
 Only primitives, `&[f64]` slices and opaque handles cross the boundary. The
 facade owns every Rust value and the Julia API does not depend on
-`diffsol-c`'s internal types.
+`diffsol-c`'s internal types. Nullable solver settings use RustCall 0.10.3's
+`Option<T>` argument ABI in the facade (`set_sens_rtol(Option<f64>)`), so there
+are no set/clear pairs.
 
 ## Requirements and installation
 
@@ -57,12 +59,12 @@ Pkg.instantiate()
 Pkg.build("RustCall")   # builds RustCall's extractor and helper cdylib
 ```
 
-`Project.toml` records RustCall.jl's `main` branch in `[sources]`, so the first
-`instantiate` clones it; `Pkg.build("RustCall")` is needed once per depot
-(RustCall's own build step, not this package's). The Rust facade is compiled
-when the package is precompiled; the first build compiles `diffsol-c` and takes
-a few minutes. The default JIT backend is **Cranelift**, which is pure Rust and
-needs no system LLVM installation.
+`Project.toml` requires **RustCall.jl 0.10.3 or later** from the General
+registry, so the first `instantiate` downloads it; `Pkg.build("RustCall")` is
+needed once per depot (RustCall's own build step, not this package's). The Rust
+facade is compiled when the package is precompiled; the first build compiles
+`diffsol-c` and takes a few minutes. The default JIT backend is **Cranelift**,
+which is pure Rust and needs no system LLVM installation.
 
 ## The `Ode` object
 
@@ -339,7 +341,7 @@ cargo clippy --all-targets -- -D warnings
 ### Layout
 
 ```
-Project.toml                     Julia package (RustCall from `main` in [sources])
+Project.toml                     Julia package (RustCall 0.10.3 from the registry)
 src/DiffSol.jl                   module, exports
 src/bindings.jl                  @rust_crate + DiffSolError and conversions
 src/types.jl                     MatrixType / OdeSolverType / ... (@enum)

@@ -127,11 +127,8 @@ function Base.setproperty!(ode::Ode, name::Symbol, value)
     elseif name === :linear_solver
         _check(Native.set_linear_solver(handle, _linear_solver_name(value)))
     elseif name in _ODE_TOLERANCES
-        if value === nothing
-            _check(getproperty(Native, Symbol(:clear_, name))(handle))
-        else
-            _check(getproperty(Native, Symbol(:set_, name))(handle, Float64(value)))
-        end
+        _check(getproperty(Native, Symbol(:set_, name))(
+            handle, value === nothing ? nothing : Float64(value)))
     else
         throw(ArgumentError(
             "Ode property `$name` is read-only or does not exist; " *

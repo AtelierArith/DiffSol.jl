@@ -711,14 +711,8 @@ impl Ode {
     }
 
     #[julia]
-    pub fn set_sens_rtol(&self, value: f64) -> Result<(), String> {
-        self.inner.set_sens_rtol(Some(value)).map_err(to_error)
-    }
-
-    /// Clear the `sens_rtol` override (equivalent to `None`).
-    #[julia]
-    pub fn clear_sens_rtol(&self) -> Result<(), String> {
-        self.inner.set_sens_rtol(None).map_err(to_error)
+    pub fn set_sens_rtol(&self, value: Option<f64>) -> Result<(), String> {
+        self.inner.set_sens_rtol(value).map_err(to_error)
     }
 
     #[julia]
@@ -727,14 +721,8 @@ impl Ode {
     }
 
     #[julia]
-    pub fn set_sens_atol(&self, value: f64) -> Result<(), String> {
-        self.inner.set_sens_atol(Some(value)).map_err(to_error)
-    }
-
-    /// Clear the `sens_atol` override (equivalent to `None`).
-    #[julia]
-    pub fn clear_sens_atol(&self) -> Result<(), String> {
-        self.inner.set_sens_atol(None).map_err(to_error)
+    pub fn set_sens_atol(&self, value: Option<f64>) -> Result<(), String> {
+        self.inner.set_sens_atol(value).map_err(to_error)
     }
 
     #[julia]
@@ -743,14 +731,8 @@ impl Ode {
     }
 
     #[julia]
-    pub fn set_out_rtol(&self, value: f64) -> Result<(), String> {
-        self.inner.set_out_rtol(Some(value)).map_err(to_error)
-    }
-
-    /// Clear the `out_rtol` override (equivalent to `None`).
-    #[julia]
-    pub fn clear_out_rtol(&self) -> Result<(), String> {
-        self.inner.set_out_rtol(None).map_err(to_error)
+    pub fn set_out_rtol(&self, value: Option<f64>) -> Result<(), String> {
+        self.inner.set_out_rtol(value).map_err(to_error)
     }
 
     #[julia]
@@ -759,14 +741,8 @@ impl Ode {
     }
 
     #[julia]
-    pub fn set_out_atol(&self, value: f64) -> Result<(), String> {
-        self.inner.set_out_atol(Some(value)).map_err(to_error)
-    }
-
-    /// Clear the `out_atol` override (equivalent to `None`).
-    #[julia]
-    pub fn clear_out_atol(&self) -> Result<(), String> {
-        self.inner.set_out_atol(None).map_err(to_error)
+    pub fn set_out_atol(&self, value: Option<f64>) -> Result<(), String> {
+        self.inner.set_out_atol(value).map_err(to_error)
     }
 
     #[julia]
@@ -775,14 +751,8 @@ impl Ode {
     }
 
     #[julia]
-    pub fn set_param_rtol(&self, value: f64) -> Result<(), String> {
-        self.inner.set_param_rtol(Some(value)).map_err(to_error)
-    }
-
-    /// Clear the `param_rtol` override (equivalent to `None`).
-    #[julia]
-    pub fn clear_param_rtol(&self) -> Result<(), String> {
-        self.inner.set_param_rtol(None).map_err(to_error)
+    pub fn set_param_rtol(&self, value: Option<f64>) -> Result<(), String> {
+        self.inner.set_param_rtol(value).map_err(to_error)
     }
 
     #[julia]
@@ -791,14 +761,8 @@ impl Ode {
     }
 
     #[julia]
-    pub fn set_param_atol(&self, value: f64) -> Result<(), String> {
-        self.inner.set_param_atol(Some(value)).map_err(to_error)
-    }
-
-    /// Clear the `param_atol` override (equivalent to `None`).
-    #[julia]
-    pub fn clear_param_atol(&self) -> Result<(), String> {
-        self.inner.set_param_atol(None).map_err(to_error)
+    pub fn set_param_atol(&self, value: Option<f64>) -> Result<(), String> {
+        self.inner.set_param_atol(value).map_err(to_error)
     }
 
     // -- option handles ---------------------------------------------------

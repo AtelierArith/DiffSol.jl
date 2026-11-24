@@ -25,7 +25,7 @@ suitesparse = ["diffsol-c/suitesparse"]
 
 [dependencies]
 diffsol-c = { version = "0.5.1", default-features = false }
-rustcall_julia_macros = "0.7"
+rustcall_julia_macros = "0.7.2"
 serde_json = "1.0"
 
 [build-dependencies]

@@ -2241,9 +2241,9 @@ checksum = "6b1e7f9a428571be2dc5bc0505c13fb6bf936822b894ec87abf8a08a4e51742d"
 
 [[package]]
 name = "rustcall_julia_core"
-version = "0.7.0"
+version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b617c361b25a456be2518f2b54df1760bf8611d0717b7e3926d9527ee4163910"
+checksum = "4d08ed1162ba583b45f9662f2c17f740a994aa2ae0bb8dfe48b29d44827557bb"
 dependencies = [
  "prettyplease",
  "proc-macro2",
@@ -2256,18 +2256,18 @@ dependencies = [
 
 [[package]]
 name = "rustcall_julia_macros"
-version = "0.7.0"
+version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "50dc0e26b0aacbd223fa9679faa83d29a9a889372659c4b448c831d98cfb8f42"
+checksum = "ef631c0be82c56a46f28d7c74869c91ff25c8af80b886de5b70ea3a980ba2c5b"
 dependencies = [
  "rustcall_julia_macros_impl",
 ]
 
 [[package]]
 name = "rustcall_julia_macros_impl"
-version = "0.7.0"
+version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6a698dfa330e8f167d9371893098c741a62b564c41c2a8be1f55fa09b8a50507"
+checksum = "9f413dfd02a091a9476935a8d3ece240cfda52f017261310ed7d1e2e858a9a09"
 dependencies = [
  "proc-macro2",
  "quote",
