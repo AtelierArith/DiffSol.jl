@@ -54,13 +54,15 @@ From a checkout:
 using Pkg
 Pkg.develop(path = "path/to/DiffSol.jl")
 Pkg.instantiate()
+Pkg.build("RustCall")   # builds RustCall's extractor and helper cdylib
 ```
 
 `Project.toml` records RustCall.jl's `main` branch in `[sources]`, so the first
-`instantiate` clones it. The Rust facade is compiled when the package is
-precompiled; the first build compiles `diffsol-c` and takes a few minutes. The
-default JIT backend is **Cranelift**, which is pure Rust and needs no system
-LLVM installation.
+`instantiate` clones it; `Pkg.build("RustCall")` is needed once per depot
+(RustCall's own build step, not this package's). The Rust facade is compiled
+when the package is precompiled; the first build compiles `diffsol-c` and takes
+a few minutes. The default JIT backend is **Cranelift**, which is pure Rust and
+needs no system LLVM installation.
 
 ## The `Ode` object
 
