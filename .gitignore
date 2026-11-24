@@ -7,10 +7,11 @@
 # `Pkg.instantiate` / `Pkg.resolve` write the environment lockfile from
 # Project.toml and the registry. For a package, the exact resolution belongs to
 # the consuming environment; RustCall.jl's `main` is pinned in [sources].
-/Manifest.toml
+# Ignore it at any depth so a nested example environment is covered too.
+Manifest.toml
 
-# Rust build products of the Julia facade crate.
-deps/diffsol_jl/target/
+# Cargo build products, for the facade crate and any future crate or example.
+**/target/
 
 # Reference checkouts used while developing the bindings. They are independent
 # git repositories, not part of this package.
