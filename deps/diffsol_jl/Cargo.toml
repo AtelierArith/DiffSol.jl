@@ -1,0 +1,32 @@
+[package]
+name = "diffsol_jl"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Julia facade for diffsol-c, bound with RustCall.jl"
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+# The JIT backend is a compile-time choice in diffsol-c. Cranelift is the
+# default because it is pure Rust and needs no system LLVM installation.
+default = ["cranelift"]
+cranelift = ["diffsol-c/diffsl-cranelift"]
+llvm = []
+llvm15 = ["llvm", "diffsol-c/diffsl-llvm15"]
+llvm16 = ["llvm", "diffsol-c/diffsl-llvm16"]
+llvm17 = ["llvm", "diffsol-c/diffsl-llvm17"]
+llvm18 = ["llvm", "diffsol-c/diffsl-llvm18"]
+llvm19 = ["llvm", "diffsol-c/diffsl-llvm19"]
+llvm20 = ["llvm", "diffsol-c/diffsl-llvm20"]
+llvm21 = ["llvm", "diffsol-c/diffsl-llvm21"]
+suitesparse = ["diffsol-c/suitesparse"]
+
+[dependencies]
+diffsol-c = { version = "0.5.1", default-features = false }
+rustcall_julia_macros = "0.7"
+serde_json = "1.0"
+
+[build-dependencies]
+cargo-lock = "11"

@@ -1,0 +1,9 @@
+# Rust build products of the Julia facade crate.
+deps/diffsol_jl/target/
+
+# Reference checkouts used while developing the bindings. They are independent
+# git repositories, not part of this package.
+/diffsol/
+/pydiffsol/
+
+.DS_Store
