@@ -145,7 +145,7 @@ Base.propertynames(::Ode) = _ODE_PROPERTIES
 
 Another handle to the same compiled problem. Like `pydiffsol`'s `copy.copy`,
 the Rust wrapper is reference-counted, so configuration changes through either
-handle are visible through the other. Use [`deepcopy`](@ref) (LLVM builds) or
+handle are visible through the other. Use `deepcopy` (LLVM builds) or
 [`from_json`](@ref)`(`[`to_json`](@ref)`(ode))` for an independent copy.
 """
 Base.copy(ode::Ode{T}) where {T} = Ode{T}(Native.clone_ode(_handle(ode)))

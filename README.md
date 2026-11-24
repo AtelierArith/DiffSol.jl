@@ -10,6 +10,19 @@ compilation for speed. The API follows
 [pydiffsol](https://github.com/martinjrobins/diffsol/tree/main/pydiffsol), the
 Python bindings shipped with diffsol, so the two are easy to use side by side.
 
+## Documentation
+
+The Japanese documentation sources live in `docs/` and are built with
+[Documenter.jl](https://documenter.juliadocs.org/):
+
+```sh
+julia --project=docs -e 'using Pkg; Pkg.instantiate()'
+julia --project=docs docs/make.jl
+```
+
+It contains a tutorial, a usage guide, runnable examples and an API reference
+with minimal working examples. The generated site is written to `docs/build/`.
+
 ```julia
 using DiffSol
 
@@ -185,10 +198,10 @@ values. `Float64` is the default.
 
 | Property | Type | Meaning |
 | -------- | ---- | ------- |
-| `ys` | `nstates × nts Matrix{T}` | state values |
+| `ys` | `nout × nts Matrix{T}` | output values (states when the model has no `out` block) |
 | `ts` | `Vector{T}` | output times |
 | `sens` | `Vector{Matrix{T}}` | forward sensitivities, one per parameter (empty unless `DiffSol.solve_fwd_sens`) |
-| `nstates`, `nts`, `nsens` | `Int` | sizes |
+| `nstates`, `nts`, `nsens` | `Int` | rows in `ys`, time points, sensitivity count |
 | `has_adjoint_checkpoint` | `Bool` | whether the solution came from `solve_adjoint_fwd` |
 
 Each property access copies the array out of Rust, as `pydiffsol`'s NumPy

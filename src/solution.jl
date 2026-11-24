@@ -12,13 +12,20 @@
 
 Result of a solve with an `Ode{T}`.  Fields are exposed as properties:
 
-- `ys`: `nstates × nts` matrix of state values, element type `T`
+- `ys`: `nout × nts` matrix of output values, element type `T`. When the
+  model has no `out` block, the rows are the state values and `nout ==
+  nstates`.
 - `ts`: vector of output times, element type `T`
-- `sens`: vector of `nstates × nts` sensitivity matrices (empty unless the
+- `sens`: vector of `nout × nts` sensitivity matrices (empty unless the
   problem was solved with [`DiffSol.solve_fwd_sens`](@ref))
+- `nstates`: number of rows in `ys` (outputs, or states without `out`)
+- `nts`: number of output times
+- `nsens`: number of sensitivity matrices
+- `has_adjoint_checkpoint`: whether the solution came from
+  [`DiffSol.solve_adjoint_fwd`](@ref)
 
 A `Solution` is a handle to Rust-owned memory; it is released by the garbage
-collector.
+collector. Each property access copies the array out of Rust.
 """
 struct Solution{T<:AbstractFloat}
     handle::Native.Solution
