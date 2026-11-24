@@ -321,7 +321,7 @@ cargo clippy --all-targets -- -D warnings
 ### Layout
 
 ```
-Project.toml / Manifest.toml     Julia package (RustCall from `main` in [sources])
+Project.toml                     Julia package (RustCall from `main` in [sources])
 src/DiffSol.jl                   module, exports
 src/bindings.jl                  @rust_crate + DiffSolError and conversions
 src/types.jl                     ScalarType / MatrixType / ... (@enum)

@@ -1,3 +1,14 @@
+# ---------------------------------------------------------------------------
+# Generated files: everything below is produced by Pkg, Cargo, Julia, or the
+# OS. Sources and the intentional pins (Project.toml, the facade Cargo.lock)
+# are tracked.
+# ---------------------------------------------------------------------------
+
+# `Pkg.instantiate` / `Pkg.resolve` write the environment lockfile from
+# Project.toml and the registry. For a package, the exact resolution belongs to
+# the consuming environment; RustCall.jl's `main` is pinned in [sources].
+/Manifest.toml
+
 # Rust build products of the Julia facade crate.
 deps/diffsol_jl/target/
 
@@ -6,4 +17,26 @@ deps/diffsol_jl/target/
 /diffsol/
 /pydiffsol/
 
+# Julia coverage, allocation and profiling output.
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+/lcov.info
+/coverage/
+
+# Built documentation.
+/docs/build/
+/docs/site/
+
+# Compiled shared libraries copied out of Cargo/RustCall targets.
+*.dylib
+*.so
+*.so.*
+*.dll
+*.dSYM/
+
+# Editor and OS noise.
 .DS_Store
+._*
+*.swp
+*~
