@@ -13,7 +13,7 @@ u { y0 }
 F { r * u * (1.0 - u / k) }
 """
 
-ode = DiffSol.Ode(code; linear_solver = Lu)
+ode = DiffSol.Ode(code; linear_solver = DiffSol.Lu)
 println(ode)
 
 params = [2.0, 1.0, 0.1]          # r, k, y0

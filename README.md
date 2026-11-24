@@ -68,11 +68,11 @@ needs no system LLVM installation.
 
 ```julia
 ode = DiffSol.Ode(code;
-    jit_backend = nothing,           # nothing (the build's default), Cranelift or Llvm
-    scalar_type = F64,               # F64 or F32
-    matrix_type = NalgebraDense,     # NalgebraDense, FaerDense or FaerSparse
-    linear_solver = DiffSol.Default, # DiffSol.Default, Lu or Klu
-    ode_solver = Bdf,                # Bdf, Esdirk34, TrBdf2 or Tsit45
+    jit_backend = nothing,             # nothing (the build's default), DiffSol.Cranelift or DiffSol.Llvm
+    scalar_type = Float64,             # Float64 or Float32 (a Julia type)
+    matrix_type = DiffSol.NalgebraDense, # DiffSol.NalgebraDense, DiffSol.FaerDense or DiffSol.FaerSparse
+    linear_solver = DiffSol.Default,   # DiffSol.Default, DiffSol.Lu or DiffSol.Klu
+    ode_solver = DiffSol.Bdf,          # DiffSol.Bdf, DiffSol.Esdirk34, DiffSol.TrBdf2 or DiffSol.Tsit45
 )
 ```
 
@@ -85,7 +85,7 @@ ode = DiffSol.Ode(code;
 | -------- | ---- | ------- |
 | `code` | `String` | the DiffSL source |
 | `matrix_type` | `MatrixType` | matrix backend |
-| `scalar_type` | `ScalarType` | `F32` or `F64` solver state |
+| `scalar_type` | `Type` | the solver's scalar type: `Float64` or `Float32` |
 | `jit_backend` | `JitBackendType` | backend the problem was compiled with |
 | `nstates` | `Int` | number of state variables |
 | `nparams` | `Int` | number of parameters the model expects |
@@ -102,17 +102,20 @@ ode = DiffSol.Ode(code;
 | `t0` | `Float64` | `0.0` |
 | `h0` | `Float64` | `1.0` |
 | `integrate_out` | `Bool` | `false` |
-| `ode_solver` | `OdeSolverType` | `Bdf` |
+| `ode_solver` | `OdeSolverType` | `DiffSol.Bdf` |
 | `linear_solver` | `LinearSolverType` | `DiffSol.Default` |
 | `sens_rtol`, `sens_atol` | `Union{Nothing, Float64}` | `nothing` |
 | `out_rtol`, `out_atol` | `Union{Nothing, Float64}` | `nothing` |
 | `param_rtol`, `param_atol` | `Union{Nothing, Float64}` | `nothing` |
 
+The enum type names in these tables (`MatrixType`, `LinearSolverType`,
+`OdeSolverType`) live in `DiffSol`; they are not exported.
+
 Assigning `nothing` to an optional tolerance clears the override:
 
 ```julia
 ode.rtol = 1e-8
-ode.ode_solver = Tsit45
+ode.ode_solver = DiffSol.Tsit45
 ode.sens_rtol = 1e-4
 ode.sens_rtol = nothing
 ```
@@ -156,23 +159,33 @@ ode.ic_options.max_newton_iterations = 8
 | Call | Result |
 | ---- | ------ |
 | `solve(ode, params, final_time)` | output times chosen by the solver |
-| `solve_dense(ode, params, t_eval)` | values at every time in `t_eval` |
-| `solve_fwd_sens(ode, params, t_eval)` | solution with `sens` (LLVM builds) |
-| `solve_continuous_adjoint(ode, params, final_time)` | `(integral, gradient)` (LLVM builds) |
-| `solve_adjoint_fwd(ode, params, t_eval)` | forward discrete-adjoint pass with a checkpoint (LLVM builds) |
-| `solve_adjoint_bkwd(ode, solution, dgdu)` | parameter gradient (LLVM builds) |
+| `DiffSol.solve_dense(ode, params, t_eval)` | values at every time in `t_eval` |
+| `DiffSol.solve_fwd_sens(ode, params, t_eval)` | solution with `sens` (LLVM builds) |
+| `DiffSol.solve_continuous_adjoint(ode, params, final_time)` | `(integral, gradient)` (LLVM builds) |
+| `DiffSol.solve_adjoint_fwd(ode, params, t_eval)` | forward discrete-adjoint pass with a checkpoint (LLVM builds) |
+| `DiffSol.solve_adjoint_bkwd(ode, solution, dgdu)` | parameter gradient (LLVM builds) |
 
 `params` is the parameter vector the DiffSL model expects (`Float64[]` when it
 has none). Any `AbstractVector{<:Real}` or `Tuple` of reals is accepted and
 converted to `Vector{Float64}`.
 
+Only `Ode`, `Solution`, `solve` and `DiffSolError` are exported. Every other
+name is qualified — `DiffSol.solve_dense`, `DiffSol.y0`, `DiffSol.Bdf`,
+`DiffSol.version()` — so `using DiffSol` cannot collide with a name in your
+module.
+
+The solver's floating-point type is a **Julia type parameter**, not an enum:
+`DiffSol.Ode(code; scalar_type = Float32)` returns an `Ode{Float32}`, and its
+solutions are `Solution{Float32}` with `Matrix{Float32}`/`Vector{Float32}`
+values. `Float64` is the default.
+
 ### The `Solution` object
 
 | Property | Type | Meaning |
 | -------- | ---- | ------- |
-| `ys` | `nstates × nts Matrix{Float64}` | state values |
-| `ts` | `Vector{Float64}` | output times |
-| `sens` | `Vector{Matrix{Float64}}` | forward sensitivities, one per parameter (empty unless `solve_fwd_sens`) |
+| `ys` | `nstates × nts Matrix{T}` | state values |
+| `ts` | `Vector{T}` | output times |
+| `sens` | `Vector{Matrix{T}}` | forward sensitivities, one per parameter (empty unless `DiffSol.solve_fwd_sens`) |
 | `nstates`, `nts`, `nsens` | `Int` | sizes |
 | `has_adjoint_checkpoint` | `Bool` | whether the solution came from `solve_adjoint_fwd` |
 
@@ -187,24 +200,24 @@ ys, ts = solution.ys, solution.ts
 ### Equation evaluation
 
 ```julia
-y0(ode, params)                  # initial state
-rhs(ode, params, t, y)           # f(t, y, params)
-rhs_jac_mul(ode, params, t, y, v) # J(t, y, params) * v
-has_stop(ode)                    # does the model define a stop event?
+DiffSol.y0(ode, params)                   # initial state
+DiffSol.rhs(ode, params, t, y)            # f(t, y, params)
+DiffSol.rhs_jac_mul(ode, params, t, y, v) # J(t, y, params) * v
+DiffSol.has_stop(ode)                     # does the model define a stop event?
 ```
 
 ## Copying and serialization
 
 ```julia
-copy(ode)                 # another handle to the same solver: state is shared
-deepcopy(ode)             # independent copy (requires serialization_supported())
-state = to_json(ode)      # DiffSL bytecode plus configuration
-restored = from_json(state)
+copy(ode)                          # another handle to the same solver: state is shared
+deepcopy(ode)                      # independent copy (requires DiffSol.serialization_supported())
+state = DiffSol.to_json(ode)       # DiffSL bytecode plus configuration
+restored = DiffSol.from_json(state)
 ```
 
 `copy` matches `pydiffsol`'s `copy.copy`: the Rust wrapper is reference
 counted, so configuration changes through either handle are visible through
-both. `deepcopy`, `to_json` and `from_json` need an LLVM build; on Cranelift
+both. `deepcopy`, `DiffSol.to_json` and `DiffSol.from_json` need an LLVM build; on Cranelift
 they raise a `DiffSolError` because DiffSL cannot serialize a Cranelift
 module.
 
@@ -227,7 +240,8 @@ Edit the `@rust_crate` call in `src/bindings.jl`:
 
 and have LLVM 21 available (`llvm-config` on `PATH`, e.g.
 `brew install llvm@21`). Any of `llvm15` … `llvm21` works. With an LLVM build
-`sensitivities_supported()` and `serialization_supported()` return `true`.
+`DiffSol.sensitivities_supported()` and `DiffSol.serialization_supported()`
+return `true`.
 
 Cranelift-only builds check those flags and raise a `DiffSolError` instead of
 letting the JIT panic.
@@ -236,8 +250,8 @@ letting the JIT panic.
 
 The facade has a `suitesparse` feature. Add it to the same `@rust_crate` call
 (`features = ["suitesparse"]`) after installing SuiteSparse, and select it per
-problem with `linear_solver = Klu`. `is_klu_available()` reports whether the
-build includes it.
+problem with `linear_solver = DiffSol.Klu`. `DiffSol.is_klu_available()` reports
+whether the build includes it.
 
 ## Errors
 
@@ -280,8 +294,9 @@ stop/reset events and output equations are supported through the DSL.
 
 Known differences from `pydiffsol`:
 
-- solutions are always returned as `Float64` (an `F32` solver keeps `Float32`
-  state internally and converts on the way out);
+- the scalar type is a Julia type parameter (`Ode{Float64}`, `Ode{Float32}`)
+  rather than a `ScalarType` enum, and a solution's arrays carry that element
+  type;
 - optional scalar tolerances read as `nothing` when unset;
 - `copy`/`deepcopy` and (de)serialization are Julia functions rather than
   Python's pickle protocol.
@@ -289,11 +304,12 @@ Known differences from `pydiffsol`:
 ## Version information
 
 ```julia
-julia> version(), diffsol_version(), diffsl_version(), diffsol_c_version()
+julia> DiffSol.version(), DiffSol.diffsol_version(), DiffSol.diffsl_version(),
+       DiffSol.diffsol_c_version()
 ("0.1.0", "0.16.2", "0.12.6", "0.5.2")
 ```
 
-`version()` is this Julia package (facade crate); the other three are resolved
+`DiffSol.version()` is this Julia package (facade crate); the other three are resolved
 from the facade's `Cargo.lock` at build time. Exact values depend on the
 resolved dependency graph.
 
@@ -326,7 +342,7 @@ cargo clippy --all-targets -- -D warnings
 Project.toml                     Julia package (RustCall from `main` in [sources])
 src/DiffSol.jl                   module, exports
 src/bindings.jl                  @rust_crate + DiffSolError and conversions
-src/types.jl                     ScalarType / MatrixType / ... (@enum)
+src/types.jl                     MatrixType / OdeSolverType / ... (@enum)
 src/ode.jl                       Ode, properties, solve entry points, queries
 src/solution.jl                  Solution handle
 src/options.jl                   SolverOptions / ICOptions

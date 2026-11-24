@@ -49,26 +49,26 @@ end
         out_i { y }
         """)
     t_eval = collect(range(0.0, 1.0; length = 5))
-    if sensitivities_supported()
-        solution = solve_fwd_sens(ode, [1.0], t_eval)
+    if DiffSol.sensitivities_supported()
+        solution = DiffSol.solve_fwd_sens(ode, [1.0], t_eval)
         @test solution.nsens == ode.nparams
         @test size(solution.sens[1]) == (ode.nstates, length(t_eval))
 
-        integral, gradient = solve_continuous_adjoint(ode, [1.0], 1.0)
+        integral, gradient = DiffSol.solve_continuous_adjoint(ode, [1.0], 1.0)
         @test length(integral) == ode.nout
         @test size(gradient) == (ode.nparams, ode.nout)
 
-        forward = solve_adjoint_fwd(ode, [1.0], t_eval)
+        forward = DiffSol.solve_adjoint_fwd(ode, [1.0], t_eval)
         @test forward.has_adjoint_checkpoint
         dgdu = zeros(ode.nout, length(t_eval))
         dgdu[1, end] = 1.0
-        @test length(solve_adjoint_bkwd(ode, forward, dgdu)) == ode.nparams
+        @test length(DiffSol.solve_adjoint_bkwd(ode, forward, dgdu)) == ode.nparams
     else
         # DiffSL needs autodiff for sensitivities, which the Cranelift backend
         # does not implement: refuse before entering the JIT (where it panics).
-        @test_throws DiffSolError solve_fwd_sens(ode, [1.0], t_eval)
-        @test_throws DiffSolError solve_continuous_adjoint(ode, [1.0], 1.0)
-        @test_throws DiffSolError solve_adjoint_fwd(ode, [1.0], t_eval)
+        @test_throws DiffSolError DiffSol.solve_fwd_sens(ode, [1.0], t_eval)
+        @test_throws DiffSolError DiffSol.solve_continuous_adjoint(ode, [1.0], 1.0)
+        @test_throws DiffSolError DiffSol.solve_adjoint_fwd(ode, [1.0], t_eval)
     end
 end
 
@@ -81,11 +81,11 @@ end
         out_i { y }
         """)
     t_eval = collect(range(0.0, 1.0; length = 5))
-    if sensitivities_supported()
-        forward = solve_adjoint_fwd(ode, [1.0], t_eval)
-        @test_throws DimensionMismatch solve_adjoint_bkwd(ode, forward, zeros(2, 3))
+    if DiffSol.sensitivities_supported()
+        forward = DiffSol.solve_adjoint_fwd(ode, [1.0], t_eval)
+        @test_throws DimensionMismatch DiffSol.solve_adjoint_bkwd(ode, forward, zeros(2, 3))
         # A solution from a plain solve has no checkpoint.
         plain = solve(ode, [1.0], 1.0)
-        @test_throws DiffSolError solve_adjoint_bkwd(ode, plain, zeros(1, plain.nts))
+        @test_throws DiffSolError DiffSol.solve_adjoint_bkwd(ode, plain, zeros(1, plain.nts))
     end
 end

@@ -34,13 +34,13 @@ F_i { v, -k/m * x - c/m * v }
     ode.sens_rtol = nothing
     @test ode.sens_rtol === nothing
 
-    ode.ode_solver = Esdirk34
-    @test ode.ode_solver === Esdirk34
-    ode.ode_solver = Bdf
-    @test ode.ode_solver === Bdf
+    ode.ode_solver = DiffSol.Esdirk34
+    @test ode.ode_solver === DiffSol.Esdirk34
+    ode.ode_solver = DiffSol.Bdf
+    @test ode.ode_solver === DiffSol.Bdf
 
-    ode.linear_solver = Lu
-    @test ode.linear_solver === Lu
+    ode.linear_solver = DiffSol.Lu
+    @test ode.linear_solver === DiffSol.Lu
 
     @test :rtol in propertynames(ode)
     @test_throws ArgumentError ode.no_such_option
@@ -78,33 +78,38 @@ end
     shallow.rtol = 1e-5
     @test ode.rtol == 1e-5
 
-    if serialization_supported()
+    if DiffSol.serialization_supported()
         independent = deepcopy(ode)
         independent.rtol = 1e-3
         @test ode.rtol == 1e-5
-        restored = from_json(to_json(ode))
+        restored = DiffSol.from_json(DiffSol.to_json(ode))
         @test restored.code == ode.code
         @test restored.rtol == ode.rtol
         @test solve(restored, Float64[], 1.0).ys ≈ solve(ode, Float64[], 1.0).ys
     else
         # Cranelift does not serialize JIT bytecode.
-        @test_throws DiffSolError to_json(ode)
+        @test_throws DiffSolError DiffSol.to_json(ode)
         @test_throws DiffSolError deepcopy(ode)
     end
 end
 
+@testset "exported names" begin
+    # Keep the `using DiffSol` surface minimal: everything else is qualified.
+    @test sort(names(DiffSol)) == [:DiffSol, :DiffSolError, :Ode, :Solution, :solve]
+end
+
 @testset "module-level queries" begin
-    @test version() isa String
-    @test diffsol_c_version() isa String
-    @test diffsol_version() isa String && !isempty(diffsol_version())
-    @test diffsl_version() isa String && !isempty(diffsl_version())
-    @test default_jit_backend() in ("cranelift", "llvm", "")
-    @test is_klu_available() isa Bool
-    @test is_sens_available() isa Bool
-    @test sensitivities_supported() isa Bool
-    @test serialization_supported() isa Bool
+    @test DiffSol.version() isa String
+    @test DiffSol.diffsol_c_version() isa String
+    @test DiffSol.diffsol_version() isa String && !isempty(DiffSol.diffsol_version())
+    @test DiffSol.diffsl_version() isa String && !isempty(DiffSol.diffsl_version())
+    @test DiffSol.default_jit_backend() in ("cranelift", "llvm", "")
+    @test DiffSol.is_klu_available() isa Bool
+    @test DiffSol.is_sens_available() isa Bool
+    @test DiffSol.sensitivities_supported() isa Bool
+    @test DiffSol.serialization_supported() isa Bool
     # DiffSL derives sensitivity equations with autodiff: Cranelift-only builds
     # report it here rather than panicking inside the JIT.
-    @test sensitivities_supported() == (default_jit_backend() == "llvm" && is_sens_available())
-    @test serialization_supported() == (default_jit_backend() == "llvm")
+    @test DiffSol.sensitivities_supported() == (DiffSol.default_jit_backend() == "llvm" && DiffSol.is_sens_available())
+    @test DiffSol.serialization_supported() == (DiffSol.default_jit_backend() == "llvm")
 end

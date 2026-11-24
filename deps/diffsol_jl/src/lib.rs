@@ -187,6 +187,22 @@ fn fill_out(values: &[f64], out: &mut [f64]) -> Result<(), String> {
     Ok(())
 }
 
+/// Copy `Float64` values into a `Float32` buffer. The values a solution holds
+/// came from an `F32` solver, so the narrowing cast is exact.
+fn fill_out_f32(values: &[f64], out: &mut [f32]) -> Result<(), String> {
+    if out.len() != values.len() {
+        return Err(format!(
+            "output buffer has length {}, but {} values were produced",
+            out.len(),
+            values.len()
+        ));
+    }
+    for (destination, value) in out.iter_mut().zip(values) {
+        *destination = *value as f32;
+    }
+    Ok(())
+}
+
 // ---------------------------------------------------------------------------
 // ODE options handles
 // ---------------------------------------------------------------------------
@@ -469,6 +485,27 @@ impl Solution {
             .get(index)
             .ok_or_else(|| format!("sensitivity index {index} is out of range"))?;
         fill_out(values, out)
+    }
+
+    /// `Float32` variants for an `Ode{Float32}`: the values are the `F32`
+    /// solver's own values, stored as `f64` only to keep one implementation.
+    #[julia]
+    pub fn copy_ys_f32(&self, out: &mut [f32]) -> Result<(), String> {
+        fill_out_f32(&self.ys, out)
+    }
+
+    #[julia]
+    pub fn copy_ts_f32(&self, out: &mut [f32]) -> Result<(), String> {
+        fill_out_f32(&self.ts, out)
+    }
+
+    #[julia]
+    pub fn copy_sens_f32(&self, index: usize, out: &mut [f32]) -> Result<(), String> {
+        let values = self
+            .sens
+            .get(index)
+            .ok_or_else(|| format!("sensitivity index {index} is out of range"))?;
+        fill_out_f32(values, out)
     }
 }
 

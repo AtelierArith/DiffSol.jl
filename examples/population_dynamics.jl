@@ -15,7 +15,7 @@ F_i {
     a * y1 - b * y1 * y2,
     c * y1 * y2 - d * y2,
 }
-"""; matrix_type = NalgebraDense, linear_solver = Lu, ode_solver = Bdf)
+"""; matrix_type = DiffSol.NalgebraDense, linear_solver = DiffSol.Lu, ode_solver = DiffSol.Bdf)
 
 solution = solve(ode, Float64[], 40.0)
 

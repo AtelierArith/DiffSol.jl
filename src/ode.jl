@@ -5,21 +5,25 @@
 # properties, and each solve entry point returns a `Solution`.
 
 """
-    Ode(code; jit_backend=nothing, scalar_type=F64, matrix_type=NalgebraDense,
-            linear_solver=Default, ode_solver=Bdf)
+    Ode(code; jit_backend=nothing, scalar_type=Float64,
+            matrix_type=DiffSol.NalgebraDense,
+            linear_solver=DiffSol.Default, ode_solver=DiffSol.Bdf)
 
-Compile a DiffSL model and return a solver handle.
+Compile a DiffSL model and return an `Ode{T}`, where `T` is the solver's
+scalar type (`Float64` or `Float32`).
 
 `code` is DiffSL source.  The problem is JIT-compiled on construction, so the
 backend, scalar type and matrix type are fixed afterwards; the solver method
 and all tolerances remain configurable through properties.
 
-- `jit_backend`: `Cranelift`, `Llvm`, or `nothing` for the build's default
-  (see [`default_jit_backend`](@ref)).
-- `scalar_type`: `F64` (default) or `F32`.
-- `matrix_type`: `NalgebraDense` (default), `FaerDense` or `FaerSparse`.
-- `linear_solver`: `DiffSol.Default` (default), `Lu` or `Klu`.
-- `ode_solver`: `Bdf` (default), `Esdirk34`, `TrBdf2` or `Tsit45`.
+- `jit_backend`: `DiffSol.Cranelift`, `DiffSol.Llvm`, or `nothing` for the
+  build's default (see [`default_jit_backend`](@ref)).
+- `scalar_type`: `Float64` (default) or `Float32`, as a Julia type.
+- `matrix_type`: `DiffSol.NalgebraDense` (default), `DiffSol.FaerDense` or
+  `DiffSol.FaerSparse`.
+- `linear_solver`: `DiffSol.Default` (default), `DiffSol.Lu` or `DiffSol.Klu`.
+- `ode_solver`: `DiffSol.Bdf` (default), `DiffSol.Esdirk34`,
+  `DiffSol.TrBdf2` or `DiffSol.Tsit45`.
 
 # Example
 
@@ -36,20 +40,22 @@ solution.ys   # 1 × nts matrix
 solution.ts   # nts vector
 ```
 """
-struct Ode
+struct Ode{T<:AbstractFloat}
     handle::Native.Ode
 
-    Ode(handle::Native.Ode) = new(handle)
+    Ode{T}(handle::Native.Ode) where {T<:AbstractFloat} = new{T}(handle)
 end
 
 function Ode(
     code::AbstractString;
     jit_backend::Union{JitBackendType,Nothing} = nothing,
-    scalar_type::ScalarType = F64,
+    scalar_type::Type = Float64,
     matrix_type::MatrixType = NalgebraDense,
     linear_solver::LinearSolverType = Default,
     ode_solver::OdeSolverType = Bdf,
 )
+    scalar_type in (Float32, Float64) || throw(ArgumentError(
+        "scalar_type must be Float32 or Float64, got $scalar_type"))
     backend = jit_backend === nothing ? "" : _jit_backend_name(jit_backend)
     handle = _check(
         Native.Ode(
@@ -61,7 +67,7 @@ function Ode(
             _ode_solver_name(ode_solver),
         ),
     )
-    return Ode(handle)
+    return Ode{scalar_type}(handle)
 end
 
 _handle(ode::Ode) = getfield(ode, :handle)
@@ -79,12 +85,14 @@ const _ODE_PROPERTIES = (:rtol, :atol, :t0, :h0, :integrate_out, :ode_solver,
 
 _optional(value) = isnan(value) ? nothing : value
 
-function Base.getproperty(ode::Ode, name::Symbol)
+function Base.getproperty(ode::Ode{T}, name::Symbol) where {T}
     name === :handle && return getfield(ode, :handle)
     handle = getfield(ode, :handle)
     name === :code && return _check(Native.code(handle))
     name === :matrix_type && return _matrix_from_name(_check(Native.matrix_type(handle)))
-    name === :scalar_type && return _scalar_from_name(_check(Native.scalar_type(handle)))
+    # The solver's scalar type is the type parameter, so it is a Julia type:
+    # `ode.scalar_type === Float64`.
+    name === :scalar_type && return T
     name === :jit_backend && return _jit_backend_from_name(_check(Native.jit_backend(handle)))
     name === :nstates && return Int(_check(Native.nstates(handle)))
     name === :nparams && return Int(_check(Native.nparams(handle)))
@@ -143,7 +151,7 @@ the Rust wrapper is reference-counted, so configuration changes through either
 handle are visible through the other. Use [`deepcopy`](@ref) (LLVM builds) or
 [`from_json`](@ref)`(`[`to_json`](@ref)`(ode))` for an independent copy.
 """
-Base.copy(ode::Ode) = Ode(Native.clone_ode(_handle(ode)))
+Base.copy(ode::Ode{T}) where {T} = Ode{T}(Native.clone_ode(_handle(ode)))
 
 """
     deepcopy(ode::Ode) -> Ode
@@ -154,7 +162,7 @@ Cranelift-only build raises [`DiffSolError`](@ref).
 """
 Base.deepcopy_internal(ode::Ode, ::IdDict) = from_json(to_json(ode))
 
-function Base.show(io::IO, ode::Ode)
+function Base.show(io::IO, ode::Ode{T}) where {T}
     print(io, "DiffSol.Ode(", ode.nstates, " states, ", ode.nparams,
           " params, ", ode.nout, " outputs; ")
     print(io, ode.ode_solver, "/", ode.matrix_type, "/", ode.scalar_type)
@@ -179,8 +187,8 @@ times.  `params` is the parameter vector expected by the DiffSL model (use
 
 The returned [`Solution`](@ref) exposes `ys` (`nstates × nts`) and `ts`.
 """
-function solve(ode::Ode, params, final_time::Real)
-    return Solution(_check(Native.solve(_handle(ode), _params(params), Float64(final_time))))
+function solve(ode::Ode{T}, params, final_time::Real) where {T}
+    return Solution{T}(_check(Native.solve(_handle(ode), _params(params), Float64(final_time))))
 end
 
 """
@@ -189,8 +197,8 @@ end
 Integrate up to the last entry of `t_eval` and report the solution at every
 time in `t_eval`.
 """
-function solve_dense(ode::Ode, params, t_eval)
-    return Solution(_check(Native.solve_dense(_handle(ode), _params(params), _params(t_eval))))
+function solve_dense(ode::Ode{T}, params, t_eval) where {T}
+    return Solution{T}(_check(Native.solve_dense(_handle(ode), _params(params), _params(t_eval))))
 end
 
 """
@@ -202,11 +210,11 @@ Integrate the forward sensitivity equations along `t_eval`; the result's
 DiffSL derives the sensitivity equations with autodiff, so this requires a
 build with the LLVM JIT backend; see [`sensitivities_supported`](@ref).
 """
-function solve_fwd_sens(ode::Ode, params, t_eval)
+function solve_fwd_sens(ode::Ode{T}, params, t_eval) where {T}
     sensitivities_supported() || throw(DiffSolError(
         "forward sensitivities need the LLVM JIT backend, but this build uses " *
         "`$(default_jit_backend())`"))
-    return Solution(_check(Native.solve_fwd_sens(_handle(ode), _params(params), _params(t_eval))))
+    return Solution{T}(_check(Native.solve_fwd_sens(_handle(ode), _params(params), _params(t_eval))))
 end
 
 """
@@ -216,7 +224,7 @@ Solve the continuous adjoint for the integral of the model output from `t0` to
 `final_time`.  `integral` has length `nout`; `gradient` is an
 `nparams × nout` matrix.
 """
-function solve_continuous_adjoint(ode::Ode, params, final_time::Real)
+function solve_continuous_adjoint(ode::Ode{T}, params, final_time::Real) where {T}
     sensitivities_supported() || throw(DiffSolError(
         "the adjoint solves need the LLVM JIT backend, but this build uses " *
         "`$(default_jit_backend())`"))
@@ -226,7 +234,8 @@ function solve_continuous_adjoint(ode::Ode, params, final_time::Real)
     gradient = Vector{Float64}(undef, nparams * nout)
     _check(Native.solve_continuous_adjoint(_handle(ode), _params(params),
                                            Float64(final_time), integral, gradient))
-    return integral, reshape(gradient, nparams, nout)
+    T === Float64 && return integral, reshape(gradient, nparams, nout)
+    return T.(integral), reshape(T.(gradient), nparams, nout)
 end
 
 """
@@ -235,11 +244,11 @@ end
 Forward discrete-adjoint pass.  The returned [`Solution`](@ref) keeps the
 checkpoint needed by [`solve_adjoint_bkwd`](@ref).
 """
-function solve_adjoint_fwd(ode::Ode, params, t_eval)
+function solve_adjoint_fwd(ode::Ode{T}, params, t_eval) where {T}
     sensitivities_supported() || throw(DiffSolError(
         "the adjoint solves need the LLVM JIT backend, but this build uses " *
         "`$(default_jit_backend())`"))
-    return Solution(_check(Native.solve_adjoint_fwd(_handle(ode), _params(params), _params(t_eval))))
+    return Solution{T}(_check(Native.solve_adjoint_fwd(_handle(ode), _params(params), _params(t_eval))))
 end
 
 """
@@ -250,7 +259,7 @@ Backward discrete-adjoint pass using the forward solution from
 objective with respect to the model outputs at the saved times; the result is
 the parameter gradient (length `nparams`).
 """
-function solve_adjoint_bkwd(ode::Ode, solution::Solution, dgdu)
+function solve_adjoint_bkwd(ode::Ode{T}, solution::Solution, dgdu) where {T}
     nout = ode.nout
     nts = solution.nts
     matrix = dgdu isa AbstractMatrix ? dgdu : reshape(collect(dgdu), nout, nts)
@@ -259,7 +268,7 @@ function solve_adjoint_bkwd(ode::Ode, solution::Solution, dgdu)
     gradient = Vector{Float64}(undef, ode.nparams)
     _check(Native.solve_adjoint_bkwd(_handle(ode), _handle(solution),
                                      _params(vec(matrix)), gradient))
-    return gradient
+    return T === Float64 ? gradient : T.(gradient)
 end
 
 # -- equation evaluation ------------------------------------------------------
@@ -269,10 +278,10 @@ end
 
 Initial state `y0(params)` implied by the DiffSL model.
 """
-function y0(ode::Ode, params)
+function y0(ode::Ode{T}, params) where {T}
     out = Vector{Float64}(undef, ode.nstates)
     _check(Native.y0(_handle(ode), _params(params), out))
-    return out
+    return T === Float64 ? out : T.(out)
 end
 
 """
@@ -280,10 +289,10 @@ end
 
 Right-hand side `f(t, y, params)`.
 """
-function rhs(ode::Ode, params, t::Real, y)
+function rhs(ode::Ode{T}, params, t::Real, y) where {T}
     out = Vector{Float64}(undef, ode.nstates)
     _check(Native.rhs(_handle(ode), _params(params), Float64(t), _vector(y), out))
-    return out
+    return T === Float64 ? out : T.(out)
 end
 
 """
@@ -291,11 +300,11 @@ end
 
 Jacobian-vector product `J(t, y, params) * v`.
 """
-function rhs_jac_mul(ode::Ode, params, t::Real, y, v)
+function rhs_jac_mul(ode::Ode{T}, params, t::Real, y, v) where {T}
     out = Vector{Float64}(undef, ode.nstates)
     _check(Native.rhs_jac_mul(_handle(ode), _params(params), Float64(t),
                               _vector(y), _vector(v), out))
-    return out
+    return T === Float64 ? out : T.(out)
 end
 
 # -- module-level queries -----------------------------------------------------
@@ -345,7 +354,9 @@ to_json(ode::Ode) = _check(Native.to_json(_handle(ode)))
 Restore a problem produced by [`to_json`](@ref).
 """
 function from_json(state::AbstractString)
-    return Ode(_check(Native.from_json(String(state))))
+    handle = _check(Native.from_json(String(state)))
+    T = _scalar_from_name(_check(Native.scalar_type(handle)))
+    return Ode{T}(handle)
 end
 
 """
