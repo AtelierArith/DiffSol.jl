@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Modelling &amp; Examples · DiffSol.jl</title><meta name="title" content="Modelling &amp; Examples · DiffSol.jl"/><meta property="og:title" content="Modelling &amp; Examples · DiffSol.jl"/><meta property="twitter:title" content="Modelling &amp; Examples · DiffSol.jl"/><meta name="description" content="Documentation for DiffSol.jl."/><meta property="og:description" content="Documentation for DiffSol.jl."/><meta property="twitter:description" content="Documentation for DiffSol.jl."/><meta property="og:url" content="https://atelierarith.github.io/DiffSol.jl/en/examples/"/><meta property="twitter:url" content="https://atelierarith.github.io/DiffSol.jl/en/examples/"/><link rel="canonical" href="https://atelierarith.github.io/DiffSol.jl/en/examples/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">DiffSol.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><span class="tocitem">English</span><ul><li><a class="tocitem" href="../">Overview</a></li><li><a class="tocitem" href="../installation/">Installation</a></li><li><a class="tocitem" href="../tutorial/">Tutorial</a></li><li><a class="tocitem" href="../usage/">Usage</a></li><li class="is-active"><a class="tocitem" href>Modelling &amp; Examples</a><ul class="internal"><li><a class="tocitem" href="#1.-Explicit-First-Order-ODEs"><span>1. Explicit First-Order ODEs</span></a></li><li><a class="tocitem" href="#2.-Higher-Order-ODEs"><span>2. Higher-Order ODEs</span></a></li><li><a class="tocitem" href="#3.-Discrete-Events"><span>3. Discrete Events</span></a></li><li><a class="tocitem" href="#4.-Hybrid-ODEs"><span>4. Hybrid ODEs</span></a></li><li><a class="tocitem" href="#5.-DAEs-via-the-Mass-Matrix"><span>5. DAEs via the Mass Matrix</span></a></li><li><a class="tocitem" href="#6.-Partial-Differential-Equations-(Method-of-Lines)"><span>6. Partial Differential Equations (Method of Lines)</span></a></li></ul></li><li><a class="tocitem" href="../sensitivity/">Sensitivity Analysis &amp; Fitting</a></li><li><a class="tocitem" href="../performance/">Performance &amp; Benchmarks</a></li><li><a class="tocitem" href="../api/">API Reference</a></li><li><a class="tocitem" href="../pydiffsol/">Comparison with pydiffsol</a></li></ul></li><li><span class="tocitem">日本語</span><ul><li><a class="tocitem" href="../../ja/">ホーム</a></li><li><a class="tocitem" href="../../ja/installation/">インストール</a></li><li><a class="tocitem" href="../../ja/tutorial/">チュートリアル</a></li><li><a class="tocitem" href="../../ja/usage/">使い方</a></li><li><a class="tocitem" href="../../ja/examples/">モデリングと例</a></li><li><a class="tocitem" href="../../ja/sensitivity/">感度解析とパラメータ推定</a></li><li><a class="tocitem" href="../../ja/performance/">パフォーマンスとベンチマーク</a></li><li><a class="tocitem" href="../../ja/api/">API リファレンス</a></li><li><a class="tocitem" href="../../ja/pydiffsol/">pydiffsol との対応</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">English</a></li><li class="is-active"><a href>Modelling &amp; Examples</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Modelling &amp; Examples</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/AtelierArith/DiffSol.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/AtelierArith/DiffSol.jl/blob/main/docs/src/en/examples.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Modelling-and-Examples"><a class="docs-heading-anchor" href="#Modelling-and-Examples">Modelling &amp; Examples</a><a id="Modelling-and-Examples-1"></a><a class="docs-heading-anchor-permalink" href="#Modelling-and-Examples" title="Permalink"></a></h1><p>This page ports the complete set of modelling examples from <a href="https://martinjrobins.github.io/diffsol/">Modelling with Diffsol</a> and the <a href="https://pydiffsol.readthedocs.io/en/latest/">pydiffsol documentation</a> to <code>DiffSol.jl</code>. Every example is self-contained with no plotting dependencies; add <code>Plots.jl</code> or <code>CairoMakie.jl</code> separately if you wish to visualize the results.</p><p>For sensitivity analysis and parameter fitting (Lotka-Volterra fitting, spring-mass adjoint fitting, and Neural ODEs), see <a href="../sensitivity/">Sensitivity Analysis &amp; Fitting</a>. For stiffness comparisons, event-driven multistep overhead, and CPU parallel ensembles, see <a href="../performance/">Performance &amp; Benchmarks</a>.</p><hr/><h2 id="1.-Explicit-First-Order-ODEs"><a class="docs-heading-anchor" href="#1.-Explicit-First-Order-ODEs">1. Explicit First-Order ODEs</a><a id="1.-Explicit-First-Order-ODEs-1"></a><a class="docs-heading-anchor-permalink" href="#1.-Explicit-First-Order-ODEs" title="Permalink"></a></h2><p>Any ODE system can be written as a system of first-order differential equations <span>$\frac{dy}{dt} = f(t, y, p)$</span>, which is the standard form expected by <code>diffsol</code>.</p><h3 id="Population-Dynamics-(Lotka-Volterra-Predator-Prey-Model)"><a class="docs-heading-anchor" href="#Population-Dynamics-(Lotka-Volterra-Predator-Prey-Model)">Population Dynamics (Lotka-Volterra Predator-Prey Model)</a><a id="Population-Dynamics-(Lotka-Volterra-Predator-Prey-Model)-1"></a><a class="docs-heading-anchor-permalink" href="#Population-Dynamics-(Lotka-Volterra-Predator-Prey-Model)" title="Permalink"></a></h3><p>Two interacting populations, prey <span>$x$</span> and predator <span>$y$</span>, evolve according to</p><p class="math-container">\[\begin{aligned}
+\frac{dx}{dt} &amp;= a x - b x y, \\
+\frac{dy}{dt} &amp;= c x y - d y
+\end{aligned}\]</p><p>with <span>$a = 2/3$</span>, <span>$b = 4/3$</span>, <span>$c = 1$</span>, <span>$d = 1$</span>, and initial conditions <span>$x(0) = y(0) = 1$</span>:</p><pre><code class="language-julia hljs">using DiffSol
+
+ode = DiffSol.Ode(&quot;&quot;&quot;
+a { 2.0/3.0 } b { 4.0/3.0 } c { 1.0 } d { 1.0 }
+u_i {
+    y1 = 1,
+    y2 = 1,
+}
+F_i {
+    a * y1 - b * y1 * y2,
+    c * y1 * y2 - d * y2,
+}
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense,
+     linear_solver = DiffSol.Lu,
+     ode_solver = DiffSol.Bdf)
+
+solution = solve(ode, Float64[], 40.0)
+
+ys, ts = solution.ys, solution.ts
+
+println(rpad(&quot;t&quot;, 8), rpad(&quot;prey&quot;, 12), &quot;predator&quot;)
+for index in 1:8:length(ts)
+    println(rpad(round(ts[index]; digits = 2), 8),
+            rpad(round(ys[1, index]; digits = 4), 12),
+            round(ys[2, index]; digits = 4))
+end</code></pre><p>By exposing the initial condition as an input parameter <code>in { y0 = 1 }</code>, we can sweep multiple phase-plane trajectories without recompiling the model:</p><pre><code class="language-julia hljs">ode = DiffSol.Ode(&quot;&quot;&quot;
+in { y0 = 1 }
+a { 2.0/3.0 } b { 4.0/3.0 } c { 1.0 } d { 1.0 }
+u_i {
+    y1 = y0,
+    y2 = y0,
+}
+F_i {
+    a * y1 - b * y1 * y2,
+    c * y1 * y2 - d * y2,
+}
+&quot;&quot;&quot;; linear_solver = DiffSol.Lu)
+
+for y0 in 1.0:5.0
+    solution = solve(ode, [y0], 40.0)
+    ys = solution.ys
+    prey, predator = ys[1, :], ys[2, :]
+    println(&quot;y0 = &quot;, y0,
+            &quot;: (prey, predator) = (&quot;, prey[end], &quot;, &quot;, predator[end], &quot;)&quot;)
+end</code></pre><p>Because no <code>out</code> block is declared, the rows of <code>solution.ys</code> correspond to the states <span>$x$</span> and <span>$y$</span>. Plot <code>prey</code> against <code>predator</code> to draw the phase portrait.</p><hr/><h2 id="2.-Higher-Order-ODEs"><a class="docs-heading-anchor" href="#2.-Higher-Order-ODEs">2. Higher-Order ODEs</a><a id="2.-Higher-Order-ODEs-1"></a><a class="docs-heading-anchor-permalink" href="#2.-Higher-Order-ODEs" title="Permalink"></a></h2><p>Higher-order ODEs are converted into a system of first-order ODEs by introducing auxiliary variables for the intermediate derivatives.</p><h3 id="Spring-Mass-Damper-System"><a class="docs-heading-anchor" href="#Spring-Mass-Damper-System">Spring-Mass-Damper System</a><a id="Spring-Mass-Damper-System-1"></a><a class="docs-heading-anchor-permalink" href="#Spring-Mass-Damper-System" title="Permalink"></a></h3><p>A mass <span>$m$</span> attached to a spring with stiffness <span>$k$</span> and viscous damper <span>$c$</span> obeys the second-order ODE</p><p class="math-container">\[m \frac{d^2x}{dt^2} = -k x - c \frac{dx}{dt}\]</p><p>Introducing velocity <span>$v = dx/dt$</span> yields two first-order ODEs:</p><p class="math-container">\[\begin{aligned}
+\frac{dx}{dt} &amp;= v, \\
+\frac{dv}{dt} &amp;= -\frac{k}{m}x - \frac{c}{m}v
+\end{aligned}\]</p><pre><code class="language-julia hljs">using DiffSol
+
+ode = DiffSol.Ode(&quot;&quot;&quot;
+k { 1.0 } m { 1.0 } c { 0.1 }
+u_i {
+    x = 1,
+    v = 0,
+}
+F_i {
+    v,
+    -k/m * x - c/m * v,
+}
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense)
+
+t_eval = 0.0:0.1:5.0
+solution = DiffSol.solve_dense(ode, Float64[], t_eval)
+
+solution.ts
+solution.ys[1, :]   # position x
+solution.ys[2, :]   # velocity v</code></pre><p>Passing <code>t_eval</code> to <code>solve_dense</code> returns position and velocity directly at every requested timestamp.</p><hr/><h2 id="3.-Discrete-Events"><a class="docs-heading-anchor" href="#3.-Discrete-Events">3. Discrete Events</a><a id="3.-Discrete-Events-1"></a><a class="docs-heading-anchor-permalink" href="#3.-Discrete-Events" title="Permalink"></a></h2><p>Systems with discontinuous state changes triggered at specific times or state conditions are expressed in DiffSL using <code>stop</code>/<code>stop_i</code> (root-finding) and <code>reset</code>/<code>reset_i</code> (state updates).</p><h3 id="Compartmental-Model-of-Drug-Delivery-(2-Compartment-PK)"><a class="docs-heading-anchor" href="#Compartmental-Model-of-Drug-Delivery-(2-Compartment-PK)">Compartmental Model of Drug Delivery (2-Compartment PK)</a><a id="Compartmental-Model-of-Drug-Delivery-(2-Compartment-PK)-1"></a><a class="docs-heading-anchor-permalink" href="#Compartmental-Model-of-Drug-Delivery-(2-Compartment-PK)" title="Permalink"></a></h3><p>A two-compartment pharmacokinetic model tracks drug amounts in the central compartment (<span>$q_c$</span>) and peripheral compartment (<span>$q_{p1}$</span>):</p><p class="math-container">\[\begin{aligned}
+\frac{dq_c}{dt} &amp;=
+-\frac{q_c}{V_c} CL - Q_{p1}\left(\frac{q_c}{V_c} - \frac{q_{p1}}{V_{p1}}\right), \\
+\frac{dq_{p1}}{dt} &amp;=
+Q_{p1}\left(\frac{q_c}{V_c} - \frac{q_{p1}}{V_{p1}}\right)
+\end{aligned}\]</p><p>Discrete dosing times <code>tdose_i</code> and doses <code>dose_i</code> are handled via <code>stop_i</code> and <code>reset_i</code>, where <code>N</code> is the index of the triggered event:</p><pre><code class="language-julia hljs">using DiffSol
+
+ode = DiffSol.Ode(&quot;&quot;&quot;
+in_i {
+    Vc = 1000.0,
+    Vp1 = 1000.0,
+    CL = 100.0,
+    Qp1 = 50.0,
+}
+tdose_i { -1.0, 6.0, 12.0, 18.0 }
+dose_i { 0.0, 1000.0, 2000.0, 1000.0 }
+u_i {
+    qc = 1000.0,
+    qp1 = 0.0,
+}
+F_i {
+    - qc / Vc * CL - Qp1 * (qc / Vc - qp1 / Vp1),
+    Qp1 * (qc / Vc - qp1 / Vp1),
+}
+stop_i {
+    tdose_i - t,
+}
+reset_i {
+    qc + dose_i[N],
+    qp1,
+}
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense,
+     ode_solver = DiffSol.Tsit45,
+     linear_solver = DiffSol.Lu)
+
+params = [1000.0, 1000.0, 100.0, 50.0]
+solution = solve(ode, params, 24.0)
+
+solution.ys[1, end]   # central compartment
+solution.ys[2, end]   # peripheral compartment</code></pre><h3 id="Bouncing-Ball-(State-Dependent-Events)"><a class="docs-heading-anchor" href="#Bouncing-Ball-(State-Dependent-Events)">Bouncing Ball (State-Dependent Events)</a><a id="Bouncing-Ball-(State-Dependent-Events)-1"></a><a class="docs-heading-anchor-permalink" href="#Bouncing-Ball-(State-Dependent-Events)" title="Permalink"></a></h3><p>A ball at height <span>$x$</span> and velocity <span>$v$</span> falls under gravity <span>$g$</span> and rebounds off the ground <span>$x = 0$</span> with coefficient of restitution <span>$e$</span>:</p><p class="math-container">\[\begin{aligned}
+\frac{dx}{dt} &amp;= v, \\
+\frac{dv}{dt} &amp;= -g
+\end{aligned}\]</p><p>When <span>$x = 0$</span> is reached, the solver stops and resets the velocity to <span>$v^+ = -e v^-$</span>:</p><pre><code class="language-julia hljs">using DiffSol
+
+ode = DiffSol.Ode(&quot;&quot;&quot;
+in_i {
+    g = 9.81,
+    h = 10.0,
+    e = 0.8,
+}
+u_i {
+    x = h,
+    v = 0.0,
+}
+F_i {
+    v,
+    -g,
+}
+stop {
+    x,          // stop when x crosses 0
+}
+reset_i {
+    1e-12,
+    -e * v,
+}
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense,
+     ode_solver = DiffSol.Tsit45,
+     linear_solver = DiffSol.Lu)
+
+DiffSol.has_stop(ode)   # true
+
+t_eval = 0.0:0.01:10.0
+solution = DiffSol.solve_dense(ode, [9.81, 10.0, 0.8], t_eval)
+
+solution.ys[1, end]   # final height
+solution.ys[2, end]   # final velocity</code></pre><p>The small offset <code>1e-12</code> in <code>reset_i</code> nudges the ball slightly above <span>$x = 0$</span> so the root-finder does not immediately re-trigger on the next step.</p><hr/><h2 id="4.-Hybrid-ODEs"><a class="docs-heading-anchor" href="#4.-Hybrid-ODEs">4. Hybrid ODEs</a><a id="4.-Hybrid-ODEs-1"></a><a class="docs-heading-anchor-permalink" href="#4.-Hybrid-ODEs" title="Permalink"></a></h2><p>Systems that switch between multiple modes of behaviour over time (hybrid ODEs) are formulated as a family of ODEs indexed by a discrete model index <span>$N$</span>:</p><p class="math-container">\[\begin{aligned}
+\frac{d\mathbf{y}}{dt} &amp;= \mathbf{f}_N(\mathbf{y}, t, \mathbf{p}), \\
+\mathbf{y}(0) &amp;= \mathbf{y}_0, \\
+\mathbf{y}^+ &amp;= \mathbf{r}_N(\mathbf{y}^-, t_e, \mathbf{p})
+\quad \text{when} \quad 0 = \mathbf{s}_N(\mathbf{y}, t_e, \mathbf{p})
+\end{aligned}\]</p><p>In <code>diffsol-c</code> and <code>DiffSol.jl</code>, integration starts at <span>$t = 0$</span> with <span>$N = 0$</span>. Whenever component <span>$i$</span> of <code>stop_i</code> crosses zero, the solver sets <span>$N \leftarrow i$</span>, applies <code>reset_i</code>, and continues integrating to the final time.</p><h3 id="Dosing-Protocols-(Three-Dose-Protocol)"><a class="docs-heading-anchor" href="#Dosing-Protocols-(Three-Dose-Protocol)">Dosing Protocols (Three-Dose Protocol)</a><a id="Dosing-Protocols-(Three-Dose-Protocol)-1"></a><a class="docs-heading-anchor-permalink" href="#Dosing-Protocols-(Three-Dose-Protocol)" title="Permalink"></a></h3><p>A three-dose protocol administers <span>$d_0 = 1000$</span>, <span>$d_1 = 500$</span>, and <span>$d_2 = 2000$</span> ng at <span>$t_0 = 0$</span>, <span>$t_1 = 6$</span>, and <span>$t_2 = 12$</span> hours. Using the stopping vector</p><p class="math-container">\[\mathbf{s}(\mathbf{y}, t) = \begin{bmatrix} 1 \\ t - 6 \\ t - 12 \end{bmatrix}\]</p><p>ensures index 0 never triggers, while <span>$t = 6$</span> sets <span>$N = 1$</span> and <span>$t = 12$</span> sets <span>$N = 2$</span> so <code>reset_i</code> adds <code>doses_i[N]</code> to the central compartment:</p><pre><code class="language-julia hljs">using DiffSol
+
+ode = DiffSol.Ode(&quot;&quot;&quot;
+Vc { 1000.0 } Vp1 { 1000.0 } CL { 100.0 } Qp1 { 50.0 }
+doses_i { 1000.0, 500.0, 2000.0 }
+u_i {
+    qc = doses_i[0],
+    qp1 = 0,
+}
+F_i {
+    -qc / Vc * CL - Qp1 * (qc / Vc - qp1 / Vp1),
+    Qp1 * (qc / Vc - qp1 / Vp1),
+}
+stop_i {
+    1.0,
+    t - 6.0,
+    t - 12.0,
+}
+reset_i {
+    qc + doses_i[N],
+    qp1,
+}
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense,
+     linear_solver = DiffSol.Lu,
+     ode_solver = DiffSol.Bdf)
+
+solution = solve(ode, Float64[], 24.0)
+solution.ys[:, end]</code></pre><h3 id="Epidemic-SIR-Model-with-Policy-Switching-(Hysteresis)"><a class="docs-heading-anchor" href="#Epidemic-SIR-Model-with-Policy-Switching-(Hysteresis)">Epidemic SIR Model with Policy Switching (Hysteresis)</a><a id="Epidemic-SIR-Model-with-Policy-Switching-(Hysteresis)-1"></a><a class="docs-heading-anchor-permalink" href="#Epidemic-SIR-Model-with-Policy-Switching-(Hysteresis)" title="Permalink"></a></h3><p>In an SIR model with susceptible (<span>$S$</span>), infected (<span>$I$</span>), and recovered (<span>$R$</span>) compartments, the transmission rate <span>$\beta_N$</span> switches between an open policy (<span>$N = 0$</span>, <span>$\beta_{\text{open}} = 0.3$</span>) and lockdown (<span>$N = 1$</span>, <span>$\beta_{\text{lockdown}} = 0.08$</span>):</p><p class="math-container">\[\begin{aligned}
+\frac{dS}{dt} &amp;= -\beta_N \frac{S I}{P}, \\
+\frac{dI}{dt} &amp;= \beta_N \frac{S I}{P} - \gamma I, \\
+\frac{dR}{dt} &amp;= \gamma I
+\end{aligned}\]</p><p>Hysteresis is encoded via <span>$\mathbf{s}(\mathbf{y}, t) = [I - I_{\text{low}},\, I - I_{\text{high}}]^T$</span> with <span>$I_{\text{low}} = 20$</span> and <span>$I_{\text{high}} = 100$</span>: crossing <span>$I_{\text{high}}$</span> activates lockdown (<span>$N = 1$</span>), and crossing <span>$I_{\text{low}}$</span> returns to the open policy (<span>$N = 0$</span>).</p><pre><code class="language-julia hljs">using DiffSol
+
+ode = DiffSol.Ode(&quot;&quot;&quot;
+population { 1000.0 }
+gamma { 0.1 }
+beta_i {
+    0.3,
+    0.08,
+}
+threshold_i {
+    20.0,
+    100.0,
+}
+u_i {
+    S = 999.0,
+    I = 1.0,
+    R = 0.0,
+}
+F_i {
+    -beta_i[N] * S * I / population,
+    beta_i[N] * S * I / population - gamma * I,
+    gamma * I,
+}
+stop_i {
+    I - threshold_i,
+}
+reset_i {
+    S,
+    I,
+    R,
+}
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense,
+     linear_solver = DiffSol.Lu,
+     ode_solver = DiffSol.Bdf)
+
+solution = solve(ode, Float64[], 300.0)
+solution.ys[:, end]</code></pre><p><strong>Note:</strong> Even though the state <span>$(S, I, R)$</span> is continuous across policy switches, specifying the identity reset <code>reset_i { S, I, R }</code> instructs <code>DiffSol.jl</code> (<code>diffsol-c</code>) to update <code>N</code> to the triggered root index and keep integrating (omitting <code>reset_i</code> stops integration at the first root).</p><hr/><h2 id="5.-DAEs-via-the-Mass-Matrix"><a class="docs-heading-anchor" href="#5.-DAEs-via-the-Mass-Matrix">5. DAEs via the Mass Matrix</a><a id="5.-DAEs-via-the-Mass-Matrix-1"></a><a class="docs-heading-anchor-permalink" href="#5.-DAEs-via-the-Mass-Matrix" title="Permalink"></a></h2><p>Semi-explicit differential algebraic equations (DAEs) have the form</p><p class="math-container">\[M \frac{dy}{dt} = f(t, y, p)\]</p><p>In DiffSL, declare state derivatives in <code>dudt_i</code> and write <span>$M \dot{y}$</span> in <code>M_i</code> (with <code>0</code> for algebraic constraint rows). Because <span>$M$</span> is singular, use an implicit solver such as <code>DiffSol.Bdf</code>.</p><h3 id="Electrical-Circuits-(LRC-Low-Pass-Filter)"><a class="docs-heading-anchor" href="#Electrical-Circuits-(LRC-Low-Pass-Filter)">Electrical Circuits (LRC Low-Pass Filter)</a><a id="Electrical-Circuits-(LRC-Low-Pass-Filter)-1"></a><a class="docs-heading-anchor-permalink" href="#Electrical-Circuits-(LRC-Low-Pass-Filter)" title="Permalink"></a></h3><p>An LRC low-pass filter with currents <span>$i_R, i_L, i_C$</span> and voltage <span>$V$</span> produces two differential equations and two algebraic equations from Kirchhoff&#39;s laws:</p><p class="math-container">\[\begin{aligned}
+0 &amp;= V - R i_R, \\
+\frac{di_L}{dt} &amp;= \frac{V_s - V}{L}, \\
+0 &amp;= i_L - i_R - i_C, \\
+\frac{dV}{dt} &amp;= \frac{i_C}{C}
+\end{aligned}\]</p><pre><code class="language-julia hljs">using DiffSol
+
+ode = DiffSol.Ode(&quot;&quot;&quot;
+R { 100.0 } L { 1.0 } C { 0.001 } V0 { 10 } omega { 100.0 }
+Vs { V0 * sin(omega * t) }
+u_i {
+    iR = 0,
+    iL = 0,
+    iC = 0,
+    V = 0,
+}
+dudt_i {
+    diRdt = 0,
+    diLdt = 0,
+    diCdt = 0,
+    dVdt = 0,
+}
+M_i {
+    0,
+    diLdt,
+    0,
+    dVdt,
+}
+F_i {
+    V - R * iR,
+    (Vs - V) / L,
+    iL - iR - iC,
+    iC / C,
+}
+out_i {
+    iR,
+}
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense)
+
+solution = solve(ode, Float64[], 1.0)
+
+solution.ys[1, end]   # output current iR</code></pre><p>Because <code>out_i { iR }</code> is specified, <code>ode.nout</code> is 1 while <code>ode.nstates</code> is 4, so <code>solution.ys</code> contains only <span>$i_R$</span>.</p><h3 id="Robertson-Chemical-Kinetics-(Stiff-DAE-Benchmark)"><a class="docs-heading-anchor" href="#Robertson-Chemical-Kinetics-(Stiff-DAE-Benchmark)">Robertson Chemical Kinetics (Stiff DAE Benchmark)</a><a id="Robertson-Chemical-Kinetics-(Stiff-DAE-Benchmark)-1"></a><a class="docs-heading-anchor-permalink" href="#Robertson-Chemical-Kinetics-(Stiff-DAE-Benchmark)" title="Permalink"></a></h3><p>The Robertson problem is a classic stiff chemical kinetics benchmark (also used in <code>pydiffsol</code>&#39;s benchmarks) involving three species <span>$x, y, z$</span> with reaction rates spanning many orders of magnitude. Writing mass conservation <span>$x + y + z = 1$</span> as an algebraic constraint yields a semi-explicit DAE:</p><p class="math-container">\[\begin{aligned}
+\frac{dx}{dt} &amp;= -k_1 x + k_2 y z, \\
+\frac{dy}{dt} &amp;= k_1 x - k_2 y z - k_3 y^2, \\
+0 &amp;= 1 - x - y - z
+\end{aligned}\]</p><p>with <span>$k_1 = 0.04$</span>, <span>$k_2 = 10^4$</span>, <span>$k_3 = 3 \times 10^7$</span>, and initial state <span>$(x, y, z) = (1, 0, 0)$</span>:</p><pre><code class="language-julia hljs">using DiffSol
+
+ode = DiffSol.Ode(&quot;&quot;&quot;
+in_i { k1 = 0.04, k2 = 10000, k3 = 30000000 }
+u_i {
+    x = 1,
+    y = 0,
+    z = 0,
+}
+dudt_i {
+    dxdt = 1,
+    dydt = 0,
+    dzdt = 0,
+}
+M_i {
+    dxdt,
+    dydt,
+    0,
+}
+F_i {
+    -k1 * x + k2 * y * z,
+    k1 * x - k2 * y * z - k3 * y * y,
+    1 - x - y - z,
+}
+out_i {
+    x,
+    y,
+    z,
+}
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense,
+     linear_solver = DiffSol.Lu,
+     ode_solver = DiffSol.Bdf)
+
+ode.rtol = 1e-4
+ode.atol = 1e-8
+
+params = [0.04, 1e4, 3e7]
+t_eval = [0.0, 0.4, 4.0, 40.0, 400.0, 4e3, 4e4, 4e5, 4e6, 4e7, 4e8, 4e9, 4e10]
+solution = DiffSol.solve_dense(ode, params, t_eval)
+
+ys, ts = solution.ys, solution.ts
+println(&quot;t = &quot;, ts[end], &quot;: (x, y, z) = &quot;, Tuple(ys[:, end]))</code></pre><p>Because <span>$y$</span> remains on the order of <span>$10^{-5}$</span>, setting a tight <code>atol</code> enables accurate integration across the entire time span from <span>$t = 0$</span> to <span>$t = 4 \times 10^{10}$</span>.</p><hr/><h2 id="6.-Partial-Differential-Equations-(Method-of-Lines)"><a class="docs-heading-anchor" href="#6.-Partial-Differential-Equations-(Method-of-Lines)">6. Partial Differential Equations (Method of Lines)</a><a id="6.-Partial-Differential-Equations-(Method-of-Lines)-1"></a><a class="docs-heading-anchor-permalink" href="#6.-Partial-Differential-Equations-(Method-of-Lines)" title="Permalink"></a></h2><p>Discretizing spatial derivatives on a grid turns a PDE into a system of ODEs.</p><h3 id="1D-Heat-Equation"><a class="docs-heading-anchor" href="#1D-Heat-Equation">1D Heat Equation</a><a id="1D-Heat-Equation-1"></a><a class="docs-heading-anchor-permalink" href="#1D-Heat-Equation" title="Permalink"></a></h3><p>The 1D heat equation</p><p class="math-container">\[\frac{\partial u}{\partial t} = D \frac{\partial^2 u}{\partial x^2}\]</p><p>is discretized on 21 grid points with Dirichlet boundary conditions and an elevated initial temperature in the center 10 points. <code>A_ij</code> is the second-order finite-difference matrix and <code>b_i</code> encodes the boundary conditions:</p><pre><code class="language-julia hljs">using DiffSol
+
+ode = DiffSol.Ode(&quot;&quot;&quot;
+D { 0.1 }
+h { 1.0 / 21.0 }
+g { 0.0 }
+m { 1.0 }
+A_ij {
+    (0..20, 1..21): 1.0,
+    (0..21, 0..21): -2.0,
+    (1..21, 0..20): 1.0,
+}
+b_i {
+    (0): g,
+    (1:20): 0.0,
+    (20): g,
+}
+u_i {
+    (0:5): g,
+    (5:15): g + m,
+    (15:21): g,
+}
+heat_i { A_ij * u_j }
+F_i {
+    D * (heat_i + b_i) / (h * h)
+}
+out_i {
+    u_i
+}
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense)
+
+solution = solve(ode, Float64[], 0.1)
+
+size(solution.ys)          # (21, nts)
+solution.ys[:, end]        # final temperature profile</code></pre><p>For larger spatial grids, switch to <code>matrix_type = DiffSol.FaerSparse</code>. You can also return multiple derived outputs from <code>out_i</code>, for example both Kelvin and Celsius:</p><pre><code class="language-text hljs">out_i {
+    u_i,
+    u_i - 273.15
+}</code></pre><p>which produces a <code>42 × nts</code> matrix in <code>solution.ys</code>.</p><h3 id="Physics-Based-Battery-Simulation-(Single-Particle-Model-/-SPM)"><a class="docs-heading-anchor" href="#Physics-Based-Battery-Simulation-(Single-Particle-Model-/-SPM)">Physics-Based Battery Simulation (Single Particle Model / SPM)</a><a id="Physics-Based-Battery-Simulation-(Single-Particle-Model-/-SPM)-1"></a><a class="docs-heading-anchor-permalink" href="#Physics-Based-Battery-Simulation-(Single-Particle-Model-/-SPM)" title="Permalink"></a></h3><p>The Single Particle Model (SPM) of a lithium-ion battery models 1D radial diffusion of lithium-ion concentrations <span>$c_n, c_p$</span> inside representative negative and positive electrode particles:</p><p class="math-container">\[\frac{\partial c_i}{\partial t} = \nabla \cdot (D_i \nabla c_i),
+\qquad
+\left.\frac{\partial c_i}{\partial r}\right|_{r=0} = 0,
+\quad
+\left.\frac{\partial c_i}{\partial r}\right|_{r=R_i} = -j_i,
+\quad
+\left.c_i\right|_{t=0} = c_i^0\]</p><p>with interfacial fluxes <span>$j_n = \frac{I}{a_n \delta_n F \mathcal{A}}$</span> and <span>$j_p = \frac{-I}{a_p \delta_p F \mathcal{A}}$</span> determined by the applied current <span>$I$</span>. The terminal voltage output combines open-circuit potentials <span>$U_i$</span> and Butler-Volmer overpotentials <span>$\eta_i$</span>:</p><p class="math-container">\[V = U_p(x_p^s) - U_n(x_n^s) + \eta_p - \eta_n,
+\qquad
+\eta_i = \frac{2 R T}{F} \sinh^{-1}\!\left(\frac{j_i F}{2 i_{0,i}}\right)\]</p><p>and the simulation terminates via root-finding when the terminal voltage hits cutoff thresholds <span>$V_{\max} - V = 0$</span> or <span>$V - V_{\min} = 0$</span>.</p><p>Using a discretized DiffSL file (<code>spm.ds</code>) generated by <a href="https://pybamm.org/">PyBaMM</a> and <a href="https://github.com/martinjrobins/pybamm2diffsl">pybamm2diffsl</a>, you can solve the SPM across multiple C-rates in Julia with the sparse backend <code>DiffSol.FaerSparse</code>:</p><pre><code class="language-julia hljs">using DiffSol
+
+# Load a DiffSL file generated by PyBaMM + pybamm2diffsl
+spm_code = read(&quot;spm.ds&quot;, String)
+
+ode = DiffSol.Ode(spm_code;
+    matrix_type = DiffSol.FaerSparse,
+    linear_solver = DiffSol.Lu,   # or DiffSol.Klu if built with SuiteSparse
+    ode_solver = DiffSol.Bdf,
+)
+
+for current in (0.5, 1.0, 2.0, 4.0)
+    sol = solve(ode, [current], 3600.0)
+    println(&quot;I = &quot;, current, &quot; A -&gt; final t = &quot;, sol.ts[end], &quot; s, V = &quot;, sol.ys[1, end])
+end</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../usage/">« Usage</a><a class="docs-footer-nextpage" href="../sensitivity/">Sensitivity Analysis &amp; Fitting »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 28 November 2026 06:11">Saturday 28 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Performance &amp; Benchmarks · DiffSol.jl</title><meta name="title" content="Performance &amp; Benchmarks · DiffSol.jl"/><meta property="og:title" content="Performance &amp; Benchmarks · DiffSol.jl"/><meta property="twitter:title" content="Performance &amp; Benchmarks · DiffSol.jl"/><meta name="description" content="Documentation for DiffSol.jl."/><meta property="og:description" content="Documentation for DiffSol.jl."/><meta property="twitter:description" content="Documentation for DiffSol.jl."/><meta property="og:url" content="https://atelierarith.github.io/DiffSol.jl/en/performance/"/><meta property="twitter:url" content="https://atelierarith.github.io/DiffSol.jl/en/performance/"/><link rel="canonical" href="https://atelierarith.github.io/DiffSol.jl/en/performance/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">DiffSol.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><span class="tocitem">English</span><ul><li><a class="tocitem" href="../">Overview</a></li><li><a class="tocitem" href="../installation/">Installation</a></li><li><a class="tocitem" href="../tutorial/">Tutorial</a></li><li><a class="tocitem" href="../usage/">Usage</a></li><li><a class="tocitem" href="../examples/">Modelling &amp; Examples</a></li><li><a class="tocitem" href="../sensitivity/">Sensitivity Analysis &amp; Fitting</a></li><li class="is-active"><a class="tocitem" href>Performance &amp; Benchmarks</a><ul class="internal"><li><a class="tocitem" href="#1.-Stiff-vs-Non-Stiff-Problems"><span>1. Stiff vs Non-Stiff Problems</span></a></li><li><a class="tocitem" href="#2.-Events-and-Multistep-Solvers-(Bdf-vs-Esdirk34)"><span>2. Events and Multistep Solvers (<code>Bdf</code> vs <code>Esdirk34</code>)</span></a></li><li><a class="tocitem" href="#3.-Solving-Many-ODEs-in-Parallel-(CPU-Ensemble)"><span>3. Solving Many ODEs in Parallel (CPU Ensemble)</span></a></li><li><a class="tocitem" href="#4.-Benchmarks"><span>4. Benchmarks</span></a></li></ul></li><li><a class="tocitem" href="../api/">API Reference</a></li><li><a class="tocitem" href="../pydiffsol/">Comparison with pydiffsol</a></li></ul></li><li><span class="tocitem">日本語</span><ul><li><a class="tocitem" href="../../ja/">ホーム</a></li><li><a class="tocitem" href="../../ja/installation/">インストール</a></li><li><a class="tocitem" href="../../ja/tutorial/">チュートリアル</a></li><li><a class="tocitem" href="../../ja/usage/">使い方</a></li><li><a class="tocitem" href="../../ja/examples/">モデリングと例</a></li><li><a class="tocitem" href="../../ja/sensitivity/">感度解析とパラメータ推定</a></li><li><a class="tocitem" href="../../ja/performance/">パフォーマンスとベンチマーク</a></li><li><a class="tocitem" href="../../ja/api/">API リファレンス</a></li><li><a class="tocitem" href="../../ja/pydiffsol/">pydiffsol との対応</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">English</a></li><li class="is-active"><a href>Performance &amp; Benchmarks</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Performance &amp; Benchmarks</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/AtelierArith/DiffSol.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/AtelierArith/DiffSol.jl/blob/main/docs/src/en/performance.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Performance-and-Benchmarks"><a class="docs-heading-anchor" href="#Performance-and-Benchmarks">Performance &amp; Benchmarks</a><a id="Performance-and-Benchmarks-1"></a><a class="docs-heading-anchor-permalink" href="#Performance-and-Benchmarks" title="Permalink"></a></h1><p>This page ports the <strong>Performance</strong> and <strong>Benchmarks</strong> chapters from the <a href="https://martinjrobins.github.io/diffsol/performance/performance.html">diffsol book</a> to <code>DiffSol.jl</code>.</p><hr/><h2 id="1.-Stiff-vs-Non-Stiff-Problems"><a class="docs-heading-anchor" href="#1.-Stiff-vs-Non-Stiff-Problems">1. Stiff vs Non-Stiff Problems</a><a id="1.-Stiff-vs-Non-Stiff-Problems-1"></a><a class="docs-heading-anchor-permalink" href="#1.-Stiff-vs-Non-Stiff-Problems" title="Permalink"></a></h2><p>ODE problems are broadly classified as <strong>non-stiff</strong> or <strong>stiff</strong>. Typical hallmarks of stiffness include:</p><ul><li>Widely separated timescales (fast decaying modes alongside slow modes, e.g., decay rates <span>$1$</span> and <span>$10^6$</span>).</li><li>A Jacobian <span>$J(t, y) = \frac{\partial f}{\partial y}$</span> with eigenvalues having large negative real parts.</li><li>Explicit solvers being forced to take tiny stability-limited steps even when the solution itself looks smooth.</li></ul><p>Rapid oscillation alone does not mean stiffness: <span>$\frac{dy}{dt} = \cos(1000t)$</span> needs small steps for accuracy but is non-stiff. By contrast,</p><p class="math-container">\[\frac{dy}{dt} = -1000\bigl(y - \cos t\bigr) - \sin t, \qquad y(0) = 0\]</p><p>has exact solution <span>$y(t) = \cos t - e^{-1000t}$</span>; after the initial transient, the solution tracks <span>$\cos t$</span> smoothly, yet explicit methods remain constrained to step sizes <span>$h \lesssim 0.003$</span> for stability.</p><h3 id="Comparing-Tsit45-and-Bdf-on-Non-Stiff-vs-Stiff-Problems"><a class="docs-heading-anchor" href="#Comparing-Tsit45-and-Bdf-on-Non-Stiff-vs-Stiff-Problems">Comparing <code>Tsit45</code> and <code>Bdf</code> on Non-Stiff vs Stiff Problems</a><a id="Comparing-Tsit45-and-Bdf-on-Non-Stiff-vs-Stiff-Problems-1"></a><a class="docs-heading-anchor-permalink" href="#Comparing-Tsit45-and-Bdf-on-Non-Stiff-vs-Stiff-Problems" title="Permalink"></a></h3><pre><code class="language-julia hljs">using DiffSol
+
+# 1. Non-stiff logistic growth: y&#39; = 2y(1 - y/10), y(0) = 0.5
+ode_logistic = DiffSol.Ode(&quot;&quot;&quot;
+u { 0.5 }
+F { 2.0 * u * (1.0 - u / 10.0) }
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense, linear_solver = DiffSol.Lu)
+
+# 2. Stiff rapid relaxation: y&#39; = -1000(y - cos(t)) - sin(t), y(0) = 0
+ode_stiff = DiffSol.Ode(&quot;&quot;&quot;
+u { 0.0 }
+F { -1000.0 * (u - cos(t)) - sin(t) }
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense, linear_solver = DiffSol.Lu)
+
+for (label, ode, tf) in [(&quot;Non-stiff logistic&quot;, ode_logistic, 5.0),
+                         (&quot;Stiff relaxation&quot;, ode_stiff, 10.0)]
+    for solver in (DiffSol.Tsit45, DiffSol.Bdf)
+        ode.ode_solver = solver
+        sol = solve(ode, Float64[], tf)
+        println(rpad(label, 20), &quot; | &quot;, rpad(string(solver), 16),
+                &quot; | steps = &quot;, sol.nts, &quot; | y(tf) = &quot;, sol.ys[1, end])
+    end
+end</code></pre><ul><li>On <strong>non-stiff</strong> problems, <code>DiffSol.Tsit45</code> requires far fewer steps and no nonlinear solves.</li><li>On <strong>stiff</strong> problems, <code>DiffSol.Bdf</code> avoids stability limits and takes an order of magnitude fewer steps (e.g., ~188 steps for BDF vs ~2978 for Tsit45).</li><li>As a rule of thumb, start with <code>DiffSol.Tsit45</code> for smooth non-stiff ODEs and <code>DiffSol.Bdf</code> for stiff ODEs/DAEs, comparing <code>DiffSol.TrBdf2</code> and <code>DiffSol.Esdirk34</code> when needed.</li></ul><hr/><h2 id="2.-Events-and-Multistep-Solvers-(Bdf-vs-Esdirk34)"><a class="docs-heading-anchor" href="#2.-Events-and-Multistep-Solvers-(Bdf-vs-Esdirk34)">2. Events and Multistep Solvers (<code>Bdf</code> vs <code>Esdirk34</code>)</a><a id="2.-Events-and-Multistep-Solvers-(Bdf-vs-Esdirk34)-1"></a><a class="docs-heading-anchor-permalink" href="#2.-Events-and-Multistep-Solvers-(Bdf-vs-Esdirk34)" title="Permalink"></a></h2><p>Multistep methods like <code>DiffSol.Bdf</code> rely on solution history from past steps to reach high order. Frequent state jumps invalidate that history and force BDF to restart at first order after every event. One-step implicit Runge-Kutta methods such as <code>DiffSol.Esdirk34</code> or <code>DiffSol.TrBdf2</code> keep no multistep history and maintain their order immediately after each jump.</p><h3 id="Stiff-Slow-Manifold-with-Periodic-Jumps"><a class="docs-heading-anchor" href="#Stiff-Slow-Manifold-with-Periodic-Jumps">Stiff Slow Manifold with Periodic Jumps</a><a id="Stiff-Slow-Manifold-with-Periodic-Jumps-1"></a><a class="docs-heading-anchor-permalink" href="#Stiff-Slow-Manifold-with-Periodic-Jumps" title="Permalink"></a></h3><p>Consider the stiff system with eigenvalues <span>$-1$</span> and <span>$-1000$</span> (stiffness ratio 1000):</p><p class="math-container">\[\begin{aligned}
+y_1&#39; &amp;= -y_1, \\
+y_2&#39; &amp;= 999 y_1 - 1000 y_2,
+\end{aligned}
+\qquad y(0) = \begin{pmatrix} 1 \\ 1 \end{pmatrix}\]</p><p>subject to periodic jumps <span>$y(t_k^+) = y(t_k^-) + (1, 1)^T$</span> along the slow eigenvector at <span>$t_k = 0.05k$</span>:</p><pre><code class="language-julia hljs">using DiffSol
+
+ode = DiffSol.Ode(&quot;&quot;&quot;
+tevent_i { 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50 }
+u_i {
+    y1 = 1.0,
+    y2 = 1.0,
+}
+F_i {
+    -y1,
+    999.0 * y1 - 1000.0 * y2,
+}
+stop_i {
+    t - tevent_i,
+}
+reset_i {
+    y1 + 1.0,
+    y2 + 1.0,
+}
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense, linear_solver = DiffSol.Lu)
+
+ode.rtol = 1e-8
+ode.atol = 1e-10
+
+for solver in (DiffSol.Bdf, DiffSol.Esdirk34, DiffSol.TrBdf2)
+    ode.ode_solver = solver
+    sol = solve(ode, Float64[], 0.55)
+    println(rpad(string(solver), 16), &quot; | output points = &quot;, sol.nts,
+            &quot; | final = &quot;, Tuple(sol.ys[:, end]))
+end</code></pre><p>At tight tolerances with frequent discontinuities, <code>DiffSol.Esdirk34</code> can take significantly fewer steps than <code>DiffSol.Bdf</code>. If events strongly excite fast transients, however, <code>Bdf</code> may still win, so benchmark both on your model.</p><hr/><h2 id="3.-Solving-Many-ODEs-in-Parallel-(CPU-Ensemble)"><a class="docs-heading-anchor" href="#3.-Solving-Many-ODEs-in-Parallel-(CPU-Ensemble)">3. Solving Many ODEs in Parallel (CPU Ensemble)</a><a id="3.-Solving-Many-ODEs-in-Parallel-(CPU-Ensemble)-1"></a><a class="docs-heading-anchor-permalink" href="#3.-Solving-Many-ODEs-in-Parallel-(CPU-Ensemble)" title="Permalink"></a></h2><p>Parameter sweeps and Monte Carlo ensembles parallelize naturally across CPU threads in Julia (<code>julia -t auto</code>).</p><p><strong>Important:</strong> A single <code>DiffSol.Ode</code> handle mutates internal state when solving and must <strong>not</strong> be shared across threads. Allocate one <code>Ode</code> per thread (mirroring the <code>ThreadLocal</code> pattern in the Rust <code>diffsol</code> book):</p><pre><code class="language-julia hljs">using DiffSol
+using Statistics
+
+const ENSEMBLE_CODE = &quot;&quot;&quot;
+in { r = 1.0 }
+k { 10.0 }
+u { 0.5 }
+F { r * u * (1.0 - u / k) }
+&quot;&quot;&quot;
+
+function run_ensemble(rs::Vector{Float64}, t_eval)
+    n_samples = length(rs)
+    n_times = length(t_eval)
+    trajectories = Matrix{Float64}(undef, n_times, n_samples)
+
+    # One independent Ode instance per thread (JIT-compiled once per thread)
+    nthreads = Threads.maxthreadid()
+    odes = [DiffSol.Ode(ENSEMBLE_CODE;
+                matrix_type = DiffSol.NalgebraDense,
+                linear_solver = DiffSol.Lu,
+                ode_solver = DiffSol.Tsit45)
+            for _ in 1:nthreads]
+
+    Threads.@threads for i in 1:n_samples
+        tid = Threads.threadid()
+        sol = DiffSol.solve_dense(odes[tid], [rs[i]], t_eval)
+        @inbounds trajectories[:, i] .= view(sol.ys, 1, :)
+    end
+
+    q05 = [quantile(view(trajectories, j, :), 0.05) for j in 1:n_times]
+    q50 = [quantile(view(trajectories, j, :), 0.50) for j in 1:n_times]
+    q95 = [quantile(view(trajectories, j, :), 0.95) for j in 1:n_times]
+    return q05, q50, q95
+end
+
+rs = exp.(0.2 .* randn(1000))
+t_eval = collect(0.0:0.1:5.0)
+q05, q50, q95 = run_ensemble(rs, t_eval)
+println(&quot;t = &quot;, t_eval[end], &quot;: 5%/50%/95% = &quot;, (q05[end], q50[end], q95[end]))</code></pre><p>GPU ensemble batching and parallel-in-time (DEER) solvers are currently Rust-crate-only features and are not exposed through <code>diffsol-c</code> / <code>DiffSol.jl</code>.</p><hr/><h2 id="4.-Benchmarks"><a class="docs-heading-anchor" href="#4.-Benchmarks">4. Benchmarks</a><a id="4.-Benchmarks-1"></a><a class="docs-heading-anchor-permalink" href="#4.-Benchmarks" title="Permalink"></a></h2><p>The upstream <a href="https://martinjrobins.github.io/diffsol/benchmarks/benchmarks.html">diffsol Benchmarks</a> and <a href="https://pydiffsol.readthedocs.io/en/latest/">pydiffsol</a> compare <code>diffsol</code> against:</p><ul><li><strong>SUNDIALS</strong> (CVODE / IDA in C)</li><li><strong>Diffrax</strong> (JAX-based Python ODE/SDE solvers)</li><li><strong>CasADi</strong> (C++ symbolic/numerical optimization and ODE/DAE framework)</li></ul><p>on standard problems including Lotka-Volterra and the stiff Robertson DAE.</p><p>When benchmarking in Julia (e.g., with <code>BenchmarkTools.jl</code>), construct the <code>DiffSol.Ode</code> once <strong>outside</strong> the timed loop so JIT compilation time is not counted in per-solve timings:</p><pre><code class="language-julia hljs">using DiffSol
+
+# Construct &amp; JIT-compile once outside the benchmark loop
+ode = DiffSol.Ode(&quot;&quot;&quot;
+a { 2.0/3.0 } b { 4.0/3.0 } c { 1.0 } d { 1.0 }
+u_i { y1 = 1, y2 = 1 }
+F_i { a * y1 - b * y1 * y2, c * y1 * y2 - d * y2 }
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense, linear_solver = DiffSol.Lu, ode_solver = DiffSol.Bdf)
+
+# Warm-up, then time
+solve(ode, Float64[], 40.0)
+@time solve(ode, Float64[], 40.0)</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../sensitivity/">« Sensitivity Analysis &amp; Fitting</a><a class="docs-footer-nextpage" href="../api/">API Reference »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 28 November 2026 06:11">Saturday 28 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
