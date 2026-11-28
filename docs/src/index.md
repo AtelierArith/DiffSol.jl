@@ -11,10 +11,10 @@ Rust で書かれた ODE/DAE ソルバ [diffsol](https://github.com/martinjrobin
 
 ## Documentation / ドキュメント
 
-| Language | Start Here | Modelling & Examples | API Reference |
+| Language | Start Here | Modelling, Sensitivity & Performance | API Reference |
 | --- | --- | --- | --- |
-| **English** | [Overview](en/index.md) · [Installation](en/installation.md) · [Tutorial](en/tutorial.md) · [Usage](en/usage.md) | [Modelling & Examples](en/examples.md) | [API Reference](en/api.md) · [pydiffsol Comparison](en/pydiffsol.md) |
-| **日本語** | [ホーム](ja/index.md) · [インストール](ja/installation.md) · [チュートリアル](ja/tutorial.md) · [使い方](ja/usage.md) | [モデリングと例](ja/examples.md) | [API リファレンス](ja/api.md) · [pydiffsol との対応](ja/pydiffsol.md) |
+| **English** | [Overview](en/index.md) · [Installation](en/installation.md) · [Tutorial](en/tutorial.md) · [Usage](en/usage.md) | [Modelling & Examples](en/examples.md) · [Sensitivity & Fitting](en/sensitivity.md) · [Performance & Benchmarks](en/performance.md) | [API Reference](en/api.md) · [pydiffsol Comparison](en/pydiffsol.md) |
+| **日本語** | [ホーム](ja/index.md) · [インストール](ja/installation.md) · [チュートリアル](ja/tutorial.md) · [使い方](ja/usage.md) | [モデリングと例](ja/examples.md) · [感度解析とパラメータ推定](ja/sensitivity.md) · [パフォーマンスとベンチマーク](ja/performance.md) | [API リファレンス](ja/api.md) · [pydiffsol との対応](ja/pydiffsol.md) |
 
 ## Quick Example / 最小例
 

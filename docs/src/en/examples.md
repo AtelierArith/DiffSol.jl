@@ -1,15 +1,21 @@
 # Modelling & Examples
 
-This page ports all modelling examples from
+This page ports the complete set of modelling examples from
 [Modelling with Diffsol](https://martinjrobins.github.io/diffsol/) and the
 [pydiffsol documentation](https://pydiffsol.readthedocs.io/en/latest/) to
 `DiffSol.jl`. Every example is self-contained with no plotting dependencies;
-add `Plots.jl` or `CairoMakie.jl` separately if you want to visualize the
+add `Plots.jl` or `CairoMakie.jl` separately if you wish to visualize the
 results.
+
+For sensitivity analysis and parameter fitting (Lotka-Volterra fitting,
+spring-mass adjoint fitting, and Neural ODEs), see
+[Sensitivity Analysis & Fitting](sensitivity.md). For stiffness comparisons,
+event-driven multistep overhead, and CPU parallel ensembles, see
+[Performance & Benchmarks](performance.md).
 
 ---
 
-## 1. First-Order ODEs
+## 1. Explicit First-Order ODEs
 
 Any ODE system can be written as a system of first-order differential equations
 $\frac{dy}{dt} = f(t, y, p)$, which is the standard form expected by `diffsol`.
@@ -141,9 +147,9 @@ every requested timestamp.
 
 ## 3. Discrete Events
 
-Hybrid systems with discontinuous state changes triggered at specific times or
-state conditions are expressed in DiffSL using `stop`/`stop_i` (root-finding)
-and `reset`/`reset_i` (state updates).
+Systems with discontinuous state changes triggered at specific times or state
+conditions are expressed in DiffSL using `stop`/`stop_i` (root-finding) and
+`reset`/`reset_i` (state updates).
 
 ### Compartmental Model of Drug Delivery (2-Compartment PK)
 
@@ -257,7 +263,135 @@ the root-finder does not immediately re-trigger on the next step.
 
 ---
 
-## 4. Mass Matrices and Semi-Explicit DAEs
+## 4. Hybrid ODEs
+
+Systems that switch between multiple modes of behaviour over time (hybrid ODEs)
+are formulated as a family of ODEs indexed by a discrete model index $N$:
+
+```math
+\begin{aligned}
+\frac{d\mathbf{y}}{dt} &= \mathbf{f}_N(\mathbf{y}, t, \mathbf{p}), \\
+\mathbf{y}(0) &= \mathbf{y}_0, \\
+\mathbf{y}^+ &= \mathbf{r}_N(\mathbf{y}^-, t_e, \mathbf{p})
+\quad \text{when} \quad 0 = \mathbf{s}_N(\mathbf{y}, t_e, \mathbf{p})
+\end{aligned}
+```
+
+In `diffsol-c` and `DiffSol.jl`, integration starts at $t = 0$ with $N = 0$.
+Whenever component $i$ of `stop_i` crosses zero, the solver sets $N \leftarrow i$,
+applies `reset_i`, and continues integrating to the final time.
+
+### Dosing Protocols (Three-Dose Protocol)
+
+A three-dose protocol administers $d_0 = 1000$, $d_1 = 500$, and $d_2 = 2000$ ng
+at $t_0 = 0$, $t_1 = 6$, and $t_2 = 12$ hours. Using the stopping vector
+
+```math
+\mathbf{s}(\mathbf{y}, t) = \begin{bmatrix} 1 \\ t - 6 \\ t - 12 \end{bmatrix}
+```
+
+ensures index 0 never triggers, while $t = 6$ sets $N = 1$ and $t = 12$ sets
+$N = 2$ so `reset_i` adds `doses_i[N]` to the central compartment:
+
+```julia
+using DiffSol
+
+ode = DiffSol.Ode("""
+Vc { 1000.0 } Vp1 { 1000.0 } CL { 100.0 } Qp1 { 50.0 }
+doses_i { 1000.0, 500.0, 2000.0 }
+u_i {
+    qc = doses_i[0],
+    qp1 = 0,
+}
+F_i {
+    -qc / Vc * CL - Qp1 * (qc / Vc - qp1 / Vp1),
+    Qp1 * (qc / Vc - qp1 / Vp1),
+}
+stop_i {
+    1.0,
+    t - 6.0,
+    t - 12.0,
+}
+reset_i {
+    qc + doses_i[N],
+    qp1,
+}
+"""; matrix_type = DiffSol.NalgebraDense,
+     linear_solver = DiffSol.Lu,
+     ode_solver = DiffSol.Bdf)
+
+solution = solve(ode, Float64[], 24.0)
+solution.ys[:, end]
+```
+
+### Epidemic SIR Model with Policy Switching (Hysteresis)
+
+In an SIR model with susceptible ($S$), infected ($I$), and recovered ($R$)
+compartments, the transmission rate $\beta_N$ switches between an open policy
+($N = 0$, $\beta_{\text{open}} = 0.3$) and lockdown ($N = 1$,
+$\beta_{\text{lockdown}} = 0.08$):
+
+```math
+\begin{aligned}
+\frac{dS}{dt} &= -\beta_N \frac{S I}{P}, \\
+\frac{dI}{dt} &= \beta_N \frac{S I}{P} - \gamma I, \\
+\frac{dR}{dt} &= \gamma I
+\end{aligned}
+```
+
+Hysteresis is encoded via $\mathbf{s}(\mathbf{y}, t) = [I - I_{\text{low}},\, I - I_{\text{high}}]^T$
+with $I_{\text{low}} = 20$ and $I_{\text{high}} = 100$: crossing $I_{\text{high}}$
+activates lockdown ($N = 1$), and crossing $I_{\text{low}}$ returns to the open
+policy ($N = 0$).
+
+```julia
+using DiffSol
+
+ode = DiffSol.Ode("""
+population { 1000.0 }
+gamma { 0.1 }
+beta_i {
+    0.3,
+    0.08,
+}
+threshold_i {
+    20.0,
+    100.0,
+}
+u_i {
+    S = 999.0,
+    I = 1.0,
+    R = 0.0,
+}
+F_i {
+    -beta_i[N] * S * I / population,
+    beta_i[N] * S * I / population - gamma * I,
+    gamma * I,
+}
+stop_i {
+    I - threshold_i,
+}
+reset_i {
+    S,
+    I,
+    R,
+}
+"""; matrix_type = DiffSol.NalgebraDense,
+     linear_solver = DiffSol.Lu,
+     ode_solver = DiffSol.Bdf)
+
+solution = solve(ode, Float64[], 300.0)
+solution.ys[:, end]
+```
+
+**Note:** Even though the state $(S, I, R)$ is continuous across policy
+switches, specifying the identity reset `reset_i { S, I, R }` instructs
+`DiffSol.jl` (`diffsol-c`) to update `N` to the triggered root index and keep
+integrating (omitting `reset_i` stops integration at the first root).
+
+---
+
+## 5. DAEs via the Mass Matrix
 
 Semi-explicit differential algebraic equations (DAEs) have the form
 
@@ -395,7 +529,7 @@ $t = 4 \times 10^{10}$.
 
 ---
 
-## 5. Partial Differential Equations (Method of Lines)
+## 6. Partial Differential Equations (Method of Lines)
 
 Discretizing spatial derivatives on a grid turns a PDE into a system of ODEs.
 
@@ -461,3 +595,57 @@ out_i {
 ```
 
 which produces a `42 × nts` matrix in `solution.ys`.
+
+### Physics-Based Battery Simulation (Single Particle Model / SPM)
+
+The Single Particle Model (SPM) of a lithium-ion battery models 1D radial
+diffusion of lithium-ion concentrations $c_n, c_p$ inside representative
+negative and positive electrode particles:
+
+```math
+\frac{\partial c_i}{\partial t} = \nabla \cdot (D_i \nabla c_i),
+\qquad
+\left.\frac{\partial c_i}{\partial r}\right|_{r=0} = 0,
+\quad
+\left.\frac{\partial c_i}{\partial r}\right|_{r=R_i} = -j_i,
+\quad
+\left.c_i\right|_{t=0} = c_i^0
+```
+
+with interfacial fluxes $j_n = \frac{I}{a_n \delta_n F \mathcal{A}}$ and
+$j_p = \frac{-I}{a_p \delta_p F \mathcal{A}}$ determined by the applied
+current $I$. The terminal voltage output combines open-circuit potentials $U_i$
+and Butler-Volmer overpotentials $\eta_i$:
+
+```math
+V = U_p(x_p^s) - U_n(x_n^s) + \eta_p - \eta_n,
+\qquad
+\eta_i = \frac{2 R T}{F} \sinh^{-1}\!\left(\frac{j_i F}{2 i_{0,i}}\right)
+```
+
+and the simulation terminates via root-finding when the terminal voltage hits
+cutoff thresholds $V_{\max} - V = 0$ or $V - V_{\min} = 0$.
+
+Using a discretized DiffSL file (`spm.ds`) generated by
+[PyBaMM](https://pybamm.org/) and
+[pybamm2diffsl](https://github.com/martinjrobins/pybamm2diffsl), you can solve
+the SPM across multiple C-rates in Julia with the sparse backend
+`DiffSol.FaerSparse`:
+
+```julia
+using DiffSol
+
+# Load a DiffSL file generated by PyBaMM + pybamm2diffsl
+spm_code = read("spm.ds", String)
+
+ode = DiffSol.Ode(spm_code;
+    matrix_type = DiffSol.FaerSparse,
+    linear_solver = DiffSol.Lu,   # or DiffSol.Klu if built with SuiteSparse
+    ode_solver = DiffSol.Bdf,
+)
+
+for current in (0.5, 1.0, 2.0, 4.0)
+    sol = solve(ode, [current], 3600.0)
+    println("I = ", current, " A -> final t = ", sol.ts[end], " s, V = ", sol.ys[1, end])
+end
+```

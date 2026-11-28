@@ -77,7 +77,8 @@ solution = solve(ode, params, 0.4)
 | `copy.copy(ode)` | `copy(ode)` |
 | `copy.deepcopy(ode)` | `deepcopy(ode)` |
 | pickle / serde | `DiffSol.to_json` / `DiffSol.from_json` |
-| `ds.version()`, `ds.diffsol_version()`, `ds.diffsl_version()`, `ds.diffsol_c_version()` | Same names (qualified with `DiffSol.`) |
+| `ds.version()` | `DiffSol.versioninfo()` (prints versions & build features) |
+| `ds.diffsol_version()`, `ds.diffsl_version()`, `ds.diffsol_c_version()` | Same names (qualified with `DiffSol.`) |
 | `ds.default_enabled_jit_backend()` | `DiffSol.default_jit_backend()` |
 | `ds.is_klu_available()` | `DiffSol.is_klu_available()` |
 | `ds.is_sens_available()` | `DiffSol.is_sens_available()` |

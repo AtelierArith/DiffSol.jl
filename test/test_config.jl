@@ -50,6 +50,7 @@ end
 @testset "options handles" begin
     ode = DiffSol.Ode(SPRING_CODE)
     options = ode.options
+    @test options.max_nonlinear_solver_iterations isa Int
     @test options.max_nonlinear_solver_iterations > 0
     options.max_nonlinear_solver_iterations = 15
     @test ode.options.max_nonlinear_solver_iterations == 15
@@ -60,6 +61,7 @@ end
 
     ic = ode.ic_options
     @test ic.use_linesearch isa Bool
+    @test ic.max_newton_iterations isa Int
     @test ic.max_newton_iterations > 0
     ic.max_newton_iterations = 7
     @test ode.ic_options.max_newton_iterations == 7
@@ -99,7 +101,13 @@ end
 end
 
 @testset "module-level queries" begin
-    @test DiffSol.version() isa String
+    info = sprint(DiffSol.versioninfo)
+    @test occursin("DiffSol.jl", info)
+    @test occursin("diffsol-c:", info)
+    @test occursin("diffsol:", info)
+    @test occursin("diffsl:", info)
+    @test occursin("JIT backend:", info)
+    @test !isdefined(DiffSol, :version)
     @test DiffSol.diffsol_c_version() isa String
     @test DiffSol.diffsol_version() isa String && !isempty(DiffSol.diffsol_version())
     @test DiffSol.diffsl_version() isa String && !isempty(DiffSol.diffsl_version())

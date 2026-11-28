@@ -2,13 +2,17 @@
 
 このページでは，[Modelling with Diffsol](https://martinjrobins.github.io/diffsol/)
 と [pydiffsol のドキュメント](https://pydiffsol.readthedocs.io/en/latest/) で
-扱われているすべての例題を Julia（`DiffSol.jl`）に移植しています．プロット用の
+扱われている例題を網羅的に Julia（`DiffSol.jl`）へ移植しています．プロット用の
 パッケージには依存せず，数値の確認だけを行います．可視化する場合は `Plots.jl`
 や `CairoMakie.jl` などを別途追加してください．
 
+感度解析とデータへのフィッティング（捕食者-被食者系，バネ-質量系，Neural ODE）
+は [感度解析とパラメータ推定](sensitivity.md) を，剛性比較や並列アンサンブルは
+[パフォーマンスとベンチマーク](performance.md) を参照してください．
+
 ---
 
-## 1. 1 階 ODE
+## 1. 陽的 1 階 ODE
 
 任意の常微分方程式系は 1 階 ODE の連立系として書けます．`diffsol` は
 状態ベクトル $y$ に対して $\frac{dy}{dt} = f(t, y, p)$ の形を受け取ります．
@@ -139,7 +143,7 @@ solution.ys[2, :]   # 速度 v
 
 ## 3. 離散イベント
 
-特定の時刻や状態条件（根の検出）で不連続な状態遷移が起きるハイブリッドシステムは，
+特定の時刻や状態条件（根の検出）で不連続な状態遷移が起きるシステムは，
 DiffSL の `stop` / `stop_i` ブロックと `reset` / `reset_i` ブロックで記述します．
 
 ### 薬物動態の 2 コンパートメントモデル
@@ -157,7 +161,7 @@ Q_{p1}\left(\frac{q_c}{V_c} - \frac{q_{p1}}{V_{p1}}\right)
 ```
 
 投与時刻 `tdose_i` と投与量 `dose_i` を `stop_i` と `reset_i` で処理します．
-`reset_i` の中で `N` は現在のイベント番号です．
+`reset_i` の中で `N` は現在のイベント（モデル）番号です．
 
 ```julia
 using DiffSol
@@ -254,7 +258,134 @@ solution.ys[2, end]   # 最後の速度
 
 ---
 
-## 4. 質量行列と半陰的 DAE
+## 4. ハイブリッド ODE
+
+時間とともに複数の動作モードを切り替える系（ハイブリッド ODE）は，離散的な
+「モデル番号」$N$ で添字付けされた ODE 群として定式化できます．
+
+```math
+\begin{aligned}
+\frac{d\mathbf{y}}{dt} &= \mathbf{f}_N(\mathbf{y}, t, \mathbf{p}), \\
+\mathbf{y}(0) &= \mathbf{y}_0, \\
+\mathbf{y}^+ &= \mathbf{r}_N(\mathbf{y}^-, t_e, \mathbf{p})
+\quad \text{when} \quad 0 = \mathbf{s}_N(\mathbf{y}, t_e, \mathbf{p})
+\end{aligned}
+```
+
+`diffsol-c` と `DiffSol.jl` では，$t=0$ で $N=0$ から開始し，ベクトル停止条件
+`stop_i` の第 $i$ 成分が 0 を横切るたびに $N \leftarrow i$ に切り替えて
+`reset_i` を適用し，最終時刻まで積分を継続します．
+
+### 投与プロトコル（3 回投与モデル）
+
+$t_0 = 0$，$t_1 = 6$，$t_2 = 12$ 時間にそれぞれ $d_0 = 1000$，$d_1 = 500$，
+$d_2 = 2000$ ng を投与する 3 回投与プロトコルです．停止条件ベクトルを
+
+```math
+\mathbf{s}(\mathbf{y}, t) = \begin{bmatrix} 1 \\ t - 6 \\ t - 12 \end{bmatrix}
+```
+
+とすると，第 0 成分（定数 1）は決して発火せず，$t = 6$ で $N = 1$，$t = 12$ で
+$N = 2$ に切り替わり，`reset_i` で `doses_i[N]` が中心コンパートメントへ加算されます．
+
+```julia
+using DiffSol
+
+ode = DiffSol.Ode("""
+Vc { 1000.0 } Vp1 { 1000.0 } CL { 100.0 } Qp1 { 50.0 }
+doses_i { 1000.0, 500.0, 2000.0 }
+u_i {
+    qc = doses_i[0],
+    qp1 = 0,
+}
+F_i {
+    -qc / Vc * CL - Qp1 * (qc / Vc - qp1 / Vp1),
+    Qp1 * (qc / Vc - qp1 / Vp1),
+}
+stop_i {
+    1.0,
+    t - 6.0,
+    t - 12.0,
+}
+reset_i {
+    qc + doses_i[N],
+    qp1,
+}
+"""; matrix_type = DiffSol.NalgebraDense,
+     linear_solver = DiffSol.Lu,
+     ode_solver = DiffSol.Bdf)
+
+solution = solve(ode, Float64[], 24.0)
+solution.ys[:, end]
+```
+
+### 政策切替を伴う感染症 SIR モデル（ヒステリシス制御）
+
+感受性人口 $S$，感染者 $I$，回復者 $R$ の SIR モデルで，感染率 $\beta_N$ を
+モード $N \in \{0, 1\}$ に応じて切り替えます．
+
+```math
+\begin{aligned}
+\frac{dS}{dt} &= -\beta_N \frac{S I}{P}, \\
+\frac{dI}{dt} &= \beta_N \frac{S I}{P} - \gamma I, \\
+\frac{dR}{dt} &= \gamma I
+\end{aligned}
+```
+
+通常モード（$N=0$，$\beta_{\text{open}} = 0.3$）で $I$ が上限 $I_{\text{high}} = 100$
+に達するとロックダウン（$N=1$，$\beta_{\text{lockdown}} = 0.08$）へ移行し，
+$I$ が下限 $I_{\text{low}} = 20$ まで下がると通常モードへ戻るヒステリシスを
+停止条件 $\mathbf{s}(\mathbf{y}, t) = [I - I_{\text{low}},\, I - I_{\text{high}}]^T$
+で表します．
+
+```julia
+using DiffSol
+
+ode = DiffSol.Ode("""
+population { 1000.0 }
+gamma { 0.1 }
+beta_i {
+    0.3,
+    0.08,
+}
+threshold_i {
+    20.0,
+    100.0,
+}
+u_i {
+    S = 999.0,
+    I = 1.0,
+    R = 0.0,
+}
+F_i {
+    -beta_i[N] * S * I / population,
+    beta_i[N] * S * I / population - gamma * I,
+    gamma * I,
+}
+stop_i {
+    I - threshold_i,
+}
+reset_i {
+    S,
+    I,
+    R,
+}
+"""; matrix_type = DiffSol.NalgebraDense,
+     linear_solver = DiffSol.Lu,
+     ode_solver = DiffSol.Bdf)
+
+solution = solve(ode, Float64[], 300.0)
+solution.ys[:, end]
+```
+
+**ポイント:** 状態変数そのものは不連続に変化しませんが，`DiffSol.jl`（`diffsol-c`）
+で根検出後にモード番号 `N` を更新して積分を継続するため，恒等リセット
+`reset_i { S, I, R }` を明示しています（`reset_i` を省くと最初の停止条件で
+積分が終了します）．
+
+---
+
+## 5. 質量行列と半陰的 DAE
 
 微分方程式と代数拘束が混在する半陰的 DAE は
 
@@ -391,7 +522,7 @@ println("t = ", ts[end], ": (x, y, z) = ", Tuple(ys[:, end]))
 
 ---
 
-## 5. 偏微分方程式（直線法 / Method of Lines）
+## 6. 偏微分方程式（直線法 / Method of Lines）
 
 空間微分を有限差分などで離散化すると，偏微分方程式（PDE）を大規模な連立 ODE
 として解けます．
@@ -457,3 +588,55 @@ out_i {
 
 のように書くと，出力の行数が 42 になり，ケルビンと摂氏を同時に取り出せます．
 その場合 `solution.ys` は `42 × nts` の行列になります．
+
+### 物理ベースのリチウムイオン電池シミュレーション（単粒子モデル / SPM）
+
+リチウムイオン電池の単粒子モデル（Single Particle Model, SPM）は，負極・正極の
+球状粒子内部でのリチウムイオン濃度 $c_n, c_p$ の 1 次元動径拡散 PDE を解きます．
+
+```math
+\frac{\partial c_i}{\partial t} = \nabla \cdot (D_i \nabla c_i),
+\qquad
+\left.\frac{\partial c_i}{\partial r}\right|_{r=0} = 0,
+\quad
+\left.\frac{\partial c_i}{\partial r}\right|_{r=R_i} = -j_i,
+\quad
+\left.c_i\right|_{t=0} = c_i^0
+```
+
+ここで界面電流密度 $j_i$ は印加電流 $I$ により $j_n = \frac{I}{a_n \delta_n F \mathcal{A}}$，
+$j_p = \frac{-I}{a_p \delta_p F \mathcal{A}}$ で与えられます．端子電圧（出力変数）は
+開回路電位 $U_i$ と Butler-Volmer 過電圧 $\eta_i$ から
+
+```math
+V = U_p(x_p^s) - U_n(x_n^s) + \eta_p - \eta_n,
+\qquad
+\eta_i = \frac{2 R T}{F} \sinh^{-1}\!\left(\frac{j_i F}{2 i_{0,i}}\right)
+```
+
+で計算され，上限・下限カットオフ電圧 $V_{\max}, V_{\min}$ に達した時点で
+停止条件 $V_{\max} - V = 0$，$V - V_{\min} = 0$ により積分を終了します．
+
+離散化後の DiffSL ファイル（[PyBaMM](https://pybamm.org/) と
+[pybamm2diffsl](https://github.com/martinjrobins/pybamm2diffsl) で生成される
+`spm.ds`）を読み込めば，Julia でも疎行列バックエンド `DiffSol.FaerSparse` を
+使って異なる放電レート（C-rate）の放電曲線をそのまま計算できます．
+
+```julia
+using DiffSol
+
+# PyBaMM + pybamm2diffsl で生成した DiffSL ファイルを読み込む例
+spm_code = read("spm.ds", String)
+
+ode = DiffSol.Ode(spm_code;
+    matrix_type = DiffSol.FaerSparse,
+    linear_solver = DiffSol.Lu,   # KLU 有効ビルドなら DiffSol.Klu も可
+    ode_solver = DiffSol.Bdf,
+)
+
+# 異なる印加電流（A）での放電シミュレーション
+for current in (0.5, 1.0, 2.0, 4.0)
+    sol = solve(ode, [current], 3600.0)
+    println("I = ", current, " A -> final t = ", sol.ts[end], " s, V = ", sol.ys[1, end])
+end
+```

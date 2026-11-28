@@ -21,7 +21,7 @@ DiffSol.solve_dense
 DiffSol.Bdf
 DiffSol.NalgebraDense
 DiffSol.y0
-DiffSol.version()
+DiffSol.versioninfo()
 ```
 
 This keeps common identifiers such as `Default` or `Bdf` from colliding with
@@ -134,49 +134,65 @@ Accessing an unknown property or assigning to a read-only property throws an
 
 ### Tolerances and Adaptive Step-Size Control
 
-`diffsol` solvers adapt the step size $h$ so that the local error estimate
-$e_i$ satisfies the weighted root-mean-square (WRMS) norm criterion:
+`diffsol` solvers adapt the step size $h$ to keep the Local Truncation Error
+(LTE) $\delta_i$ within a weighted mean-squared error norm defined by `rtol`
+and `atol` (both default to `1e-6`):
 
 ```math
-\|e\|_{\text{WRMS}} = \sqrt{\frac{1}{N} \sum_{i=1}^{N}
-\left(\frac{e_i}{\text{atol} + \text{rtol} \cdot |y_i|}\right)^2} \le 1
+|\delta| = \frac{1}{n} \sum_{i=1}^{n}
+\left(\frac{\delta_i}{|y_i| \cdot \text{rtol} + \text{atol}}\right)^2 \le 1
 ```
 
-- `rtol` controls relative accuracy (significant digits when $|y_i|$ is large).
-- `atol` controls absolute accuracy near zero. For stiff problems with widely
+- **`rtol` and `atol`:** `rtol` controls relative accuracy when $|y_i|$ is
+  large, while `atol` dominates near zero. For stiff problems with widely
   varying scales (such as the [Robertson problem](examples.md)), choosing a
   sufficiently small `atol` is essential.
-- Optional overrides `sens_rtol`/`sens_atol`, `out_rtol`/`out_atol`, and
-  `param_rtol`/`param_atol` allow separate tolerances for sensitivities,
-  integrated outputs, and adjoint parameter gradients.
+- **Output error control:** Set `ode.integrate_out = true` together with
+  `ode.out_rtol` and `ode.out_atol` to include integrated outputs in step-size
+  control. Assign `nothing` to turn output error control off.
+- **Forward sensitivity error control:** By default, forward sensitivities do
+  not affect step-size selection. Set `ode.sens_rtol` and `ode.sens_atol` to
+  include all $n_p$ sensitivity systems in the error norm.
+- **Adjoint parameter gradient error control:** Set `ode.param_rtol` and
+  `ode.param_atol` to include parameter gradient quadratures in backwards-pass
+  error control.
+- **Local vs global error:** LTE bounds single-step error rather than global
+  accumulated error; tighten `rtol` and `atol` if higher global accuracy is
+  needed.
 
-### Solver Options
+### Initialisation and Solver Options
+
+For semi-explicit DAEs with a singular mass matrix, implicit solvers (`Bdf`,
+`Esdirk34`, `TrBdf2`) automatically run a Newton solve at $t_0$ to find
+consistent initial conditions satisfying the algebraic constraints (`Tsit45` is
+explicit and does not support mass matrices). This solve is controlled by
+`ode.ic_options`.
 
 `ode.options` and `ode.ic_options` are handles to the underlying `Ode`
 configuration; mutations through either handle immediately affect `ode`.
 
 Fields of `ode.options`:
 
-| Field | Type |
-| --- | --- |
-| `max_nonlinear_solver_iterations` | `Int` |
-| `max_error_test_failures` | `Int` |
-| `update_jacobian_after_steps` | `Int` |
-| `update_rhs_jacobian_after_steps` | `Int` |
-| `threshold_to_update_jacobian` | `Float64` |
-| `threshold_to_update_rhs_jacobian` | `Float64` |
-| `min_timestep` | `Float64` |
+| Field | Type | Description |
+| --- | --- | --- |
+| `max_nonlinear_solver_iterations` | `Int` | Maximum Newton iterations per nonlinear solve (default 10) |
+| `max_error_test_failures` | `Int` | Maximum rejected error-test attempts per step (default 40) |
+| `update_jacobian_after_steps` | `Int` | Maximum steps between linear-solver setups (default 20) |
+| `update_rhs_jacobian_after_steps` | `Int` | Maximum steps between RHS Jacobian evaluations (default 50) |
+| `threshold_to_update_jacobian` | `Float64` | Step-size ratio threshold triggering a Jacobian refactorization |
+| `threshold_to_update_rhs_jacobian` | `Float64` | Step-size ratio threshold triggering an RHS Jacobian re-evaluation |
+| `min_timestep` | `Float64` | Minimum allowed step size (default machine epsilon) |
 
-Fields of `ode.ic_options`:
+Fields of `ode.ic_options` (for consistent DAE initialization):
 
-| Field | Type |
-| --- | --- |
-| `use_linesearch` | `Bool` |
-| `max_linesearch_iterations` | `Int` |
-| `max_newton_iterations` | `Int` |
-| `max_linear_solver_setups` | `Int` |
-| `step_reduction_factor` | `Float64` |
-| `armijo_constant` | `Float64` |
+| Field | Type | Description |
+| --- | --- | --- |
+| `use_linesearch` | `Bool` | Enable backtracking line search (default `true`) |
+| `max_linesearch_iterations` | `Int` | Maximum line-search iterations (default 10) |
+| `max_newton_iterations` | `Int` | Maximum Newton iterations (default 10) |
+| `max_linear_solver_setups` | `Int` | Maximum linear-solver setups (default 4) |
+| `step_reduction_factor` | `Float64` | Backtracking step reduction factor (default `0.5`) |
+| `armijo_constant` | `Float64` | Armijo line-search constant (default `1e-4`) |
 
 ```julia
 ode.options.max_nonlinear_solver_iterations = 20
@@ -383,7 +399,7 @@ end
 ## Version and Capability Queries
 
 ```julia
-DiffSol.version()                  # Julia package / facade crate version
+DiffSol.versioninfo()              # print package, crates, JIT & feature summary
 DiffSol.diffsol_c_version()        # diffsol-c version
 DiffSol.diffsol_version()          # diffsol version
 DiffSol.diffsl_version()           # diffsl version

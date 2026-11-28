@@ -368,7 +368,7 @@ end
 ## Version and Capability Queries
 
 ```@docs
-DiffSol.version
+DiffSol.versioninfo
 DiffSol.diffsol_c_version
 DiffSol.diffsol_version
 DiffSol.diffsl_version
@@ -380,7 +380,7 @@ DiffSol.serialization_supported
 ```
 
 ```julia
-DiffSol.version()
+DiffSol.versioninfo()
 DiffSol.diffsol_version()
 DiffSol.default_jit_backend()
 
