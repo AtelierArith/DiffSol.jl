@@ -1,7 +1,11 @@
-# DiffSol.jl のドキュメント
+# DiffSol.jl Documentation / ドキュメント
 
 このディレクトリには [Documenter.jl](https://documenter.juliadocs.org/) で
-ビルドするドキュメントのソースが入っています。
+ビルドする日英ドキュメントのソースが入っています。
+
+- `docs/src/index.md`: 言語選択ランディングページ
+- `docs/src/en/`: English documentation
+- `docs/src/ja/`: 日本語ドキュメント
 
 ```sh
 # リポジトリのルートで

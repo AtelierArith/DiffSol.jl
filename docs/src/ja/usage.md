@@ -1,7 +1,7 @@
 # 使い方
 
 このページでは，DiffSol.jl の実用的な使い方をまとめます．まず
-[インストール](@ref) と [チュートリアル](@ref) を読んでいることを前提にします．
+[インストール](installation.md) と [チュートリアル](tutorial.md) を読んでいることを前提にします．
 
 ## 名前の公開範囲
 
@@ -52,7 +52,8 @@ reset_i { ... }                   # イベント後の状態更新
 - `out` / `out_i` を書くと，`solution.ys` の行は状態ではなく出力になります．
   `ode.nout` が出力数，`ode.nstates` が状態数です．
 - 質量行列を使う DAE では `dudt_i` で微分の名前を宣言し，`M_i` に
-  $M \dot{y}$ を書きます．例は [例](@ref) の電気回路を参照してください．
+  $M \dot{y}$ を書きます．例は [モデリングと例](examples.md) の電気回路と
+  Robertson 化学反応系を参照してください．
 
 DiffSL の文法全体は
 [DiffSL のドキュメント](https://martinjrobins.github.io/diffsl/) を参照して
@@ -131,6 +132,25 @@ ode.sens_rtol = nothing
 
 未知のプロパティを読んだり，読み取り専用プロパティに代入したりすると
 `ArgumentError` になります．
+
+### 許容誤差と適応ステップ制御
+
+`diffsol` の各ソルバは，各ステップでの局所誤差推定値 $e_i$ が相対許容誤差
+`rtol` と絶対許容誤差 `atol` から決まる重み付きノルム
+
+```math
+\|e\|_{\text{WRMS}} = \sqrt{\frac{1}{N} \sum_{i=1}^{N}
+\left(\frac{e_i}{\text{atol} + \text{rtol} \cdot |y_i|}\right)^2} \le 1
+```
+
+を満たすように時間刻み幅 $h$ を自動調整します．
+
+- `rtol` は解が大きい領域での有効桁数（相対精度）を制御します．
+- `atol` は解が 0 に近い領域での誤差上限を制御します．特に剛性問題（例:
+  [Robertson 化学反応系](examples.md)）では，成分のスケールが大きく異なるため
+  `atol` を十分に小さく設定することが重要です．
+- 感度解析や出力積分では，`sens_rtol`/`sens_atol`，`out_rtol`/`out_atol`，
+  `param_rtol`/`param_atol` で個別に許容誤差を上書きできます．
 
 ### ソルバオプション
 
@@ -313,7 +333,7 @@ solution = DiffSol.solve_dense(ode, [9.81, 10.0, 0.8], 0.0:0.01:10.0)
 ```
 
 `stop_i` と `reset_i` を使う複数イベントの例（投与時刻ごとのリセット）は
-[例](@ref) を参照してください．
+[モデリングと例](examples.md) を参照してください．
 
 ## コピーとシリアライズ
 

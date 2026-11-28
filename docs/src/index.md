@@ -1,33 +1,22 @@
 # DiffSol.jl
 
-**DiffSol.jl** は，Rust で書かれた ODE/DAE ソルバ
-[diffsol](https://github.com/martinjrobins/diffsol) を Julia から使うための
-バインディングです．方程式は [DiffSL](https://martinjrobins.github.io/diffsl/)
-と呼ばれる小さな DSL で書き，Jacobian は自動微分，実行時コンパイル（JIT）は
-Cranelift または LLVM が担当します．API は diffsol 同梱の Python バインディング
-[pydiffsol](https://github.com/martinjrobins/diffsol/tree/main/pydiffsol) に
-合わせてあるので，Python 版と Julia 版を並べて使うことができます．
+Julia bindings to [diffsol](https://github.com/martinjrobins/diffsol), a Rust
+library for solving ordinary differential equations (ODEs) and semi-explicit
+differential algebraic equations (DAEs) using the
+[DiffSL](https://martinjrobins.github.io/diffsl/) domain-specific language.
 
-対象とする方程式は
+Rust で書かれた ODE/DAE ソルバ [diffsol](https://github.com/martinjrobins/diffsol)
+の Julia バインディングです．方程式は [DiffSL](https://martinjrobins.github.io/diffsl/)
+で記述し，Cranelift または LLVM で JIT コンパイルして解きます．
 
-```math
-M \frac{dy}{dt} = f(t, y, p)
-```
+## Documentation / ドキュメント
 
-です．$M$ は特異になりうる（省略可能な）質量行列，$y$ は状態ベクトル，
-$t$ は時間，$p$ はパラメータベクトルです．質量行列を省略すると単位行列として
-扱われます．DiffSL の `M_i` ブロックで $M \dot{y}$ を直接書くことで，
-半陰的 DAE も解けます．
+| Language | Start Here | Modelling & Examples | API Reference |
+| --- | --- | --- | --- |
+| **English** | [Overview](en/index.md) · [Installation](en/installation.md) · [Tutorial](en/tutorial.md) · [Usage](en/usage.md) | [Modelling & Examples](en/examples.md) | [API Reference](en/api.md) · [pydiffsol Comparison](en/pydiffsol.md) |
+| **日本語** | [ホーム](ja/index.md) · [インストール](ja/installation.md) · [チュートリアル](ja/tutorial.md) · [使い方](ja/usage.md) | [モデリングと例](ja/examples.md) | [API リファレンス](ja/api.md) · [pydiffsol との対応](ja/pydiffsol.md) |
 
-## 30 秒でわかる MWE
-
-ロジスティック方程式
-
-```math
-\frac{du}{dt} = r u \left(1 - \frac{u}{k}\right), \qquad u(0)=0.1
-```
-
-を $r=2$ として $t=0.4$ まで積分する最小例です．
+## Quick Example / 最小例
 
 ```julia
 using DiffSol
@@ -39,51 +28,12 @@ u { 0.1 }
 F { r * u * (1.0 - u / k) }
 """)
 
-solution = solve(ode, [2.0], 0.4)   # パラメータは [r]，t = 0.4 まで
-solution.ys                          # 1 × nts の行列
-solution.ts                          # 出力時刻のベクトル
+solution = solve(ode, [2.0], 0.4)
+solution.ys, solution.ts
 ```
 
-```julia-repl
-julia> size(solution.ys)
-(1, 33)
+## Upstream References
 
-julia> solution.ys[1, end]
-0.19825686919708235
-```
-
-`solution.ts` の長さはソルバが誤差許容範囲を満たすように選んだ出力点の数です．
-すべての出力点を指定したい場合は [`DiffSol.solve_dense`](@ref) を使います．
-
-## 主な機能
-
-- DiffSL による ODE と半陰的 DAE の記述（質量行列，`stop`/`reset` イベント，
-  `out` 出力方程式に対応）
-- BDF，ESDIRK34，TR-BDF2，TSIT45 の 4 種類のソルバ
-- nalgebra/faer の密行列・疎行列バックエンド
-- LU と KLU（SuiteSparse を有効にしたビルド）の線形ソルバ
-- `Float64` と `Float32` のスカラー型
-- 前向き感度，連続 adjoint，離散 adjoint（LLVM ビルド）
-- 問題の JSON シリアライズ / 復元（LLVM ビルド）
-- pydiffsol とほぼ 1 対 1 の API
-
-## ドキュメントの構成
-
-- [インストール](@ref): ビルド方法とオプション機能
-- [チュートリアル](@ref): 最小例から一歩ずつ
-- [使い方](@ref): DiffSL の書き方，設定，求解，感度解析
-- [例](@ref): 捕食者-被食者系，バネ-質量系，反発するボール
-- [API リファレンス](@ref): 型・関数・プロパティと MWE
-- [pydiffsol との対応](@ref): Python 版との違いと対応表
-
-## バージョン情報
-
-```julia
-julia> DiffSol.version(), DiffSol.diffsol_version(), DiffSol.diffsl_version(),
-       DiffSol.diffsol_c_version()
-("0.1.0", "0.16.2", "0.12.6", "0.5.2")
-```
-
-実際の値は解決された依存関係によって変わります．`using DiffSol` で公開される
-名前は `Ode`，`Solution`，`solve`，`DiffSolError` だけです．それ以外は
-`DiffSol.Bdf` や `DiffSol.solve_dense` のように修飾して使います．
+- [pydiffsol Documentation](https://pydiffsol.readthedocs.io/en/latest/)
+- [Modelling with Diffsol](https://martinjrobins.github.io/diffsol/)
+- [DiffSL Documentation](https://martinjrobins.github.io/diffsl/)

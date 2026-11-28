@@ -1,8 +1,9 @@
 # API リファレンス
 
 このページでは，DiffSol.jl が公開する型・関数・プロパティをまとめます．
-各節の **MWE** は，そのまま Julia で実行できる最小例です．断りがない限り
-`using DiffSol` 済みで，次のモデルを使います．
+各シンボルのリンクは英語版の完全な docstring 定義（[API Reference](../en/api.md)）へ
+移動します．各節の **MWE** は，そのまま Julia で実行できる最小例です．
+断りがない限り `using DiffSol` 済みで，次のモデルを使います．
 
 ```julia
 using DiffSol
@@ -15,24 +16,11 @@ F { r * u * (1.0 - u / k) }
 """
 ```
 
-## 目次
-
-- [基本型](#基本型): `Ode`, `Solution`
-- [求解](#求解): `solve`, `solve_dense`, 感度・adjoint
-- [方程式の評価](#方程式の評価): `y0`, `rhs`, `rhs_jac_mul`, `has_stop`
-- [設定](#設定): `SolverOptions`, `ICOptions`
-- [設定用の型](#設定用の型): `MatrixType`, `LinearSolverType`, `OdeSolverType`, `JitBackendType`
-- [コピーとシリアライズ](#コピーとシリアライズ)
-- [エラー](#エラー)
-- [バージョンと機能検出](#バージョンと機能検出)
-
 ## 基本型
 
-### `Ode`
+### [`DiffSol.Ode`](@ref)
 
-```@docs
-DiffSol.Ode
-```
+DiffSL ソースコードを JIT コンパイルして ODE/DAE 問題を構築します．
 
 ```julia
 ode = DiffSol.Ode(LOGISTIC)
@@ -48,7 +36,7 @@ ode.jit_backend  # DiffSol.JitBackendType（通常は DiffSol.Cranelift）
 `matrix_type`，`linear_solver`，`ode_solver` です．`jit_backend` と
 `scalar_type`，`matrix_type` は構築後に変更できません．
 
-### 読み取り専用プロパティ
+#### 読み取り専用プロパティ
 
 | プロパティ | 型 | 意味 |
 | --- | --- | --- |
@@ -62,7 +50,7 @@ ode.jit_backend  # DiffSol.JitBackendType（通常は DiffSol.Cranelift）
 | `options` | `SolverOptions` | 非線形ソルバのオプション |
 | `ic_options` | `ICOptions` | 初期条件ソルバのオプション |
 
-### 書き換え可能なプロパティ
+#### 書き換え可能なプロパティ
 
 | プロパティ | 型 | 既定値 |
 | --- | --- | --- |
@@ -91,11 +79,9 @@ ode.sens_rtol = nothing   # 上書きを解除
 存在しないプロパティ，または読み取り専用プロパティへの代入は
 `ArgumentError` です．
 
-### `Solution`
+### [`DiffSol.Solution`](@ref)
 
-```@docs
-DiffSol.Solution
-```
+求解結果を保持する型です．
 
 ```julia
 solution = solve(ode, [2.0], 0.4)
@@ -116,11 +102,7 @@ solution.nsens    # 0（通常の solve では感度なし）
 
 ## 求解
 
-### `solve`
-
-```@docs
-solve
-```
+### [`solve`](@ref)
 
 ```julia
 ode = DiffSol.Ode(LOGISTIC)
@@ -133,11 +115,7 @@ solution.ts[end]                        # 0.4
 パラメータがないモデルでは `Float64[]` を渡します．`solve` は出力時刻を
 ソルバに任せるため，`ts` の長さは許容誤差やソルバによって変わります．
 
-### `solve_dense`
-
-```@docs
-DiffSol.solve_dense
-```
+### [`DiffSol.solve_dense`](@ref)
 
 ```julia
 t_eval = 0.0:0.1:0.4
@@ -147,7 +125,7 @@ dense.ts ≈ collect(t_eval)   # true
 size(dense.ys)               # (1, 5)
 ```
 
-### 前向き感度
+### 前向き感度・adjoint
 
 感度解析の例では，出力付きのロジスティックモデルを使います．
 
@@ -163,47 +141,23 @@ out_i { y }
 sens_ode = DiffSol.Ode(SENS_CODE)
 ```
 
-```@docs
-DiffSol.solve_fwd_sens
-```
+- 前向き感度: [`DiffSol.solve_fwd_sens`](@ref)
+- 連続 adjoint: [`DiffSol.solve_continuous_adjoint`](@ref)
+- 離散 adjoint: [`DiffSol.solve_adjoint_fwd`](@ref)，[`DiffSol.solve_adjoint_bkwd`](@ref)
 
 ```julia
 if DiffSol.sensitivities_supported()
     t_eval = 0.0:0.1:0.5
-    sens_solution = DiffSol.solve_fwd_sens(sens_ode, [2.0], t_eval)
 
+    sens_solution = DiffSol.solve_fwd_sens(sens_ode, [2.0], t_eval)
     sens_solution.nsens          # 1（パラメータ数）
     size(sens_solution.sens[1])  # (nout, nts)
-end
-```
 
-Cranelift のみのビルドでは `DiffSolError` になります．
-
-### 連続 adjoint
-
-```@docs
-DiffSol.solve_continuous_adjoint
-```
-
-```julia
-if DiffSol.sensitivities_supported()
     integral, gradient = DiffSol.solve_continuous_adjoint(sens_ode, [2.0], 1.0)
+    length(integral)             # nout
+    size(gradient)               # (nparams, nout)
 
-    length(integral)   # nout
-    size(gradient)     # (nparams, nout)
-end
-```
-
-### 離散 adjoint
-
-```@docs
-DiffSol.solve_adjoint_fwd
-DiffSol.solve_adjoint_bkwd
-```
-
-```julia
-if DiffSol.sensitivities_supported()
-    forward = DiffSol.solve_adjoint_fwd(sens_ode, [2.0], 0.0:0.1:0.5)
+    forward = DiffSol.solve_adjoint_fwd(sens_ode, [2.0], t_eval)
     forward.has_adjoint_checkpoint   # true
 
     dgdu = zeros(forward.nstates, forward.nts)
@@ -214,26 +168,23 @@ if DiffSol.sensitivities_supported()
 end
 ```
 
-`dgdu` のサイズは `nout × nts` でなければ `DimensionMismatch` です．
-`solve_adjoint_fwd` 以外の `Solution` を渡すと `DiffSolError` になります．
+Cranelift のみのビルドでは [`DiffSolError`](@ref) になります．`dgdu` のサイズが
+`nout × nts` でない場合は `DimensionMismatch`，`solve_adjoint_fwd` 以外の
+`Solution` を渡した場合は [`DiffSolError`](@ref) です．
 
 ## 方程式の評価
 
-```@docs
-DiffSol.y0
-DiffSol.rhs
-DiffSol.rhs_jac_mul
-DiffSol.has_stop
-```
+[`DiffSol.y0`](@ref)，[`DiffSol.rhs`](@ref)，[`DiffSol.rhs_jac_mul`](@ref)，
+[`DiffSol.has_stop`](@ref):
 
 ```julia
 ode = DiffSol.Ode(LOGISTIC)
 params = [1.0]
 
-DiffSol.y0(ode, params)                     # [0.1]
-DiffSol.rhs(ode, params, 0.0, [0.25])       # [0.1875]
+DiffSol.y0(ode, params)                               # [0.1]
+DiffSol.rhs(ode, params, 0.0, [0.25])                 # [0.1875]
 DiffSol.rhs_jac_mul(ode, params, 0.0, [0.25], [3.0])  # [1.5]
-DiffSol.has_stop(ode)                       # false
+DiffSol.has_stop(ode)                                 # false
 ```
 
 `rhs_jac_mul` は Jacobian $J$ を明示的に構築せずに $Jv$ を計算します．
@@ -241,28 +192,13 @@ DiffSol.has_stop(ode)                       # false
 
 ## 設定
 
-### `SolverOptions`
-
-```@docs
-DiffSol.SolverOptions
-```
+### [`DiffSol.SolverOptions`](@ref) と [`DiffSol.ICOptions`](@ref)
 
 ```julia
 ode = DiffSol.Ode(LOGISTIC)
 
 ode.options.max_nonlinear_solver_iterations = 20
 ode.options.min_timestep = 1e-12
-
-ode.options.max_nonlinear_solver_iterations   # 20
-```
-
-### `ICOptions`
-
-```@docs
-DiffSol.ICOptions
-```
-
-```julia
 ode.ic_options.max_newton_iterations = 8
 ode.ic_options.use_linesearch          # Bool
 ```
@@ -270,52 +206,12 @@ ode.ic_options.use_linesearch          # Bool
 `ode.options` と `ode.ic_options` は同じ `Ode` が持つ設定へのハンドルです．
 別のハンドルから書き込んでも，元の `Ode` に反映されます．
 
-```julia
-options = ode.options
-options.max_error_test_failures = 10
-ode.options.max_error_test_failures   # 10
-```
-
 ## 設定用の型
 
-```@docs
-DiffSol.MatrixType
-DiffSol.LinearSolverType
-DiffSol.OdeSolverType
-DiffSol.JitBackendType
-```
-
-### `MatrixType`
-
-| 値 | 意味 |
-| --- | --- |
-| `DiffSol.NalgebraDense` | nalgebra の密行列（既定） |
-| `DiffSol.FaerDense` | faer の密行列 |
-| `DiffSol.FaerSparse` | faer の疎行列 |
-
-### `LinearSolverType`
-
-| 値 | 意味 |
-| --- | --- |
-| `DiffSol.Default` | 行列型に応じたソルバの既定選択（通常は LU） |
-| `DiffSol.Lu` | LU 分解 |
-| `DiffSol.Klu` | KLU（`suitesparse` feature が必要） |
-
-### `OdeSolverType`
-
-| 値 | 意味 |
-| --- | --- |
-| `DiffSol.Bdf` | 可変次数 BDF（剛性問題，特異質量行列向け，既定） |
-| `DiffSol.Esdirk34` | ESDIRK 3/4 次（中程度の剛性向け） |
-| `DiffSol.TrBdf2` | TR-BDF2（中程度の剛性向け） |
-| `DiffSol.Tsit45` | Tsitouras 4/5 次陽的 Runge-Kutta（非剛性向け） |
-
-### `JitBackendType`
-
-| 値 | 意味 |
-| --- | --- |
-| `DiffSol.Cranelift` | 純粋な Rust 実装（既定） |
-| `DiffSol.Llvm` | LLVM（感度・adjoint・シリアライズに必要） |
+- [`DiffSol.MatrixType`](@ref): `DiffSol.NalgebraDense`（既定），`DiffSol.FaerDense`，`DiffSol.FaerSparse`
+- [`DiffSol.LinearSolverType`](@ref): `DiffSol.Default`（既定），`DiffSol.Lu`，`DiffSol.Klu`
+- [`DiffSol.OdeSolverType`](@ref): `DiffSol.Bdf`（既定），`DiffSol.Esdirk34`，`DiffSol.TrBdf2`，`DiffSol.Tsit45`
+- [`DiffSol.JitBackendType`](@ref): `DiffSol.Cranelift`（既定），`DiffSol.Llvm`
 
 ```julia
 ode = DiffSol.Ode(LOGISTIC;
@@ -323,22 +219,12 @@ ode = DiffSol.Ode(LOGISTIC;
     linear_solver = DiffSol.Lu,
     ode_solver = DiffSol.Esdirk34,
 )
-
-ode.matrix_type    # DiffSol.FaerDense
-ode.linear_solver  # DiffSol.Lu
-ode.ode_solver     # DiffSol.Esdirk34
 ```
 
 ## コピーとシリアライズ
 
-`copy` は同じ Rust ソルバへの別ハンドルを返します．`pydiffsol` の
-`copy.copy` と同じく，設定は共有されます．`deepcopy` は直列化を経由した
-独立なコピーで，LLVM ビルドが必要です．
-
-```@docs
-Base.copy(::DiffSol.Ode)
-Base.deepcopy_internal(::DiffSol.Ode, ::IdDict)
-```
+[`Base.copy(::DiffSol.Ode)`](@ref)，[`Base.deepcopy_internal(::DiffSol.Ode, ::IdDict)`](@ref)，
+[`DiffSol.to_json`](@ref)，[`DiffSol.from_json`](@ref):
 
 ```julia
 shallow = copy(ode)
@@ -356,19 +242,9 @@ if DiffSol.serialization_supported()
 end
 ```
 
-```@docs
-DiffSol.to_json
-DiffSol.from_json
-```
-
-Cranelift のみのビルドでは `deepcopy`，`to_json`，`from_json` は
-`DiffSolError` を投げます．
-
 ## エラー
 
-```@docs
-DiffSolError
-```
+[`DiffSolError`](@ref):
 
 ```julia
 try
@@ -376,32 +252,18 @@ try
 catch err
     err isa DiffSolError   # true
 end
-
-ode = DiffSol.Ode(LOGISTIC)
-
-try
-    solve(ode, Float64[], 0.4)   # パラメータが足りない
-catch err
-    err isa DiffSolError         # true
-end
 ```
 
-Rust 側の失敗はすべて `DiffSolError` です．Julia 側のプロパティ検証
+Rust 側の失敗はすべて [`DiffSolError`](@ref) です．Julia 側のプロパティ検証
 （未知のプロパティ，読み取り専用プロパティへの代入）は `ArgumentError` です．
 
 ## バージョンと機能検出
 
-```@docs
-DiffSol.version
-DiffSol.diffsol_c_version
-DiffSol.diffsol_version
-DiffSol.diffsl_version
-DiffSol.default_jit_backend
-DiffSol.is_klu_available
-DiffSol.is_sens_available
-DiffSol.sensitivities_supported
-DiffSol.serialization_supported
-```
+[`DiffSol.version`](@ref)，[`DiffSol.diffsol_c_version`](@ref)，
+[`DiffSol.diffsol_version`](@ref)，[`DiffSol.diffsl_version`](@ref)，
+[`DiffSol.default_jit_backend`](@ref)，[`DiffSol.is_klu_available`](@ref)，
+[`DiffSol.is_sens_available`](@ref)，[`DiffSol.sensitivities_supported`](@ref)，
+[`DiffSol.serialization_supported`](@ref):
 
 ```julia
 DiffSol.version()
