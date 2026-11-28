@@ -144,6 +144,29 @@ julia> maximum(abs.(solution.ys[1, :] .- exact.(solution.ts)))
 2.8140926000563837e-7
 ```
 
+With `Plots.jl`, you can plot [`Solution`](@ref) directly and overlay the
+analytical solution:
+
+```@example tutorial_en
+using DiffSol
+using Plots
+
+code = """
+in_i { r = 1, k = 1, y0 = 0.1 }
+u { y0 }
+F { r * u * (1.0 - u / k) }
+"""
+ode = DiffSol.Ode(code)
+params = [2.0, 1.0, 0.1]
+solution = solve(ode, params, 2.0)
+
+exact(t) = params[2] * params[3] /
+           (params[3] + (params[2] - params[3]) * exp(-params[1] * t))
+
+plot(solution; label = "DiffSol", lw = 2, ylabel = "u(t)", title = "Logistic Growth")
+plot!(0.0:0.05:2.0, exact; label = "Exact", ls = :dash, lw = 2)
+```
+
 ## 5. Evaluate at Specific Output Times
 
 [`DiffSol.solve_dense`](@ref) returns the solution at every time in `t_eval`:

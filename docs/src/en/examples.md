@@ -3,9 +3,8 @@
 This page ports the complete set of modelling examples from
 [Modelling with Diffsol](https://martinjrobins.github.io/diffsol/) and the
 [pydiffsol documentation](https://pydiffsol.readthedocs.io/en/latest/) to
-`DiffSol.jl`. Every example is self-contained with no plotting dependencies;
-add `Plots.jl` or `CairoMakie.jl` separately if you wish to visualize the
-results.
+`DiffSol.jl`. The figures below are rendered with `Plots.jl` using
+`DiffSol.jl`'s built-in `RecipesBase` recipe (`plot(solution)`).
 
 For sensitivity analysis and parameter fitting (Lotka-Volterra fitting,
 spring-mass adjoint fitting, and Neural ODEs), see
@@ -66,7 +65,10 @@ end
 By exposing the initial condition as an input parameter `in { y0 = 1 }`, we can
 sweep multiple phase-plane trajectories without recompiling the model:
 
-```julia
+```@example ex_lv_en
+using DiffSol
+using Plots
+
 ode = DiffSol.Ode("""
 in { y0 = 1 }
 a { 2.0/3.0 } b { 4.0/3.0 } c { 1.0 } d { 1.0 }
@@ -80,13 +82,12 @@ F_i {
 }
 """; linear_solver = DiffSol.Lu)
 
+p = plot(; xlabel = "prey", ylabel = "predator", title = "Lotka-Volterra Phase Portrait")
 for y0 in 1.0:5.0
     solution = solve(ode, [y0], 40.0)
-    ys = solution.ys
-    prey, predator = ys[1, :], ys[2, :]
-    println("y0 = ", y0,
-            ": (prey, predator) = (", prey[end], ", ", predator[end], ")")
+    plot!(p, solution; idxs = (1, 2), label = "y0 = $(Int(y0))")
 end
+p
 ```
 
 Because no `out` block is declared, the rows of `solution.ys` correspond to the
@@ -117,8 +118,9 @@ Introducing velocity $v = dx/dt$ yields two first-order ODEs:
 \end{aligned}
 ```
 
-```julia
+```@example ex_smd_en
 using DiffSol
+using Plots
 
 ode = DiffSol.Ode("""
 k { 1.0 } m { 1.0 } c { 0.1 }
@@ -132,12 +134,10 @@ F_i {
 }
 """; matrix_type = DiffSol.NalgebraDense)
 
-t_eval = 0.0:0.1:5.0
+t_eval = 0.0:0.1:20.0
 solution = DiffSol.solve_dense(ode, Float64[], t_eval)
 
-solution.ts
-solution.ys[1, :]   # position x
-solution.ys[2, :]   # velocity v
+plot(solution; label = ["position x" "velocity v"], lw = 2, title = "Spring-Mass-Damper")
 ```
 
 Passing `t_eval` to `solve_dense` returns position and velocity directly at
@@ -168,8 +168,9 @@ Q_{p1}\left(\frac{q_c}{V_c} - \frac{q_{p1}}{V_{p1}}\right)
 Discrete dosing times `tdose_i` and doses `dose_i` are handled via `stop_i` and
 `reset_i`, where `N` is the index of the triggered event:
 
-```julia
+```@example ex_pk_en
 using DiffSol
+using Plots
 
 ode = DiffSol.Ode("""
 in_i {
@@ -202,8 +203,8 @@ reset_i {
 params = [1000.0, 1000.0, 100.0, 50.0]
 solution = solve(ode, params, 24.0)
 
-solution.ys[1, end]   # central compartment
-solution.ys[2, end]   # peripheral compartment
+plot(solution; label = ["qc (central)" "qp1 (peripheral)"], ylabel = "amount", lw = 2,
+     title = "2-Compartment Drug Delivery")
 ```
 
 ### Bouncing Ball (State-Dependent Events)
@@ -221,8 +222,9 @@ the ground $x = 0$ with coefficient of restitution $e$:
 When $x = 0$ is reached, the solver stops and resets the velocity to
 $v^+ = -e v^-$:
 
-```julia
+```@example ex_ball_en
 using DiffSol
+using Plots
 
 ode = DiffSol.Ode("""
 in_i {
@@ -249,13 +251,10 @@ reset_i {
      ode_solver = DiffSol.Tsit45,
      linear_solver = DiffSol.Lu)
 
-DiffSol.has_stop(ode)   # true
-
 t_eval = 0.0:0.01:10.0
 solution = DiffSol.solve_dense(ode, [9.81, 10.0, 0.8], t_eval)
 
-solution.ys[1, end]   # final height
-solution.ys[2, end]   # final velocity
+plot(solution; idxs = 1, label = "height x", ylabel = "x [m]", lw = 2, title = "Bouncing Ball")
 ```
 
 The small offset `1e-12` in `reset_i` nudges the ball slightly above $x = 0$ so
@@ -344,8 +343,9 @@ with $I_{\text{low}} = 20$ and $I_{\text{high}} = 100$: crossing $I_{\text{high}
 activates lockdown ($N = 1$), and crossing $I_{\text{low}}$ returns to the open
 policy ($N = 0$).
 
-```julia
+```@example ex_sir_en
 using DiffSol
+using Plots
 
 ode = DiffSol.Ode("""
 population { 1000.0 }
@@ -381,7 +381,9 @@ reset_i {
      ode_solver = DiffSol.Bdf)
 
 solution = solve(ode, Float64[], 300.0)
-solution.ys[:, end]
+
+plot(solution; label = ["S" "I" "R"], ylabel = "population", lw = 2,
+     title = "Epidemic SIR with Policy Switching")
 ```
 
 **Note:** Even though the state $(S, I, R)$ is continuous across policy
@@ -417,8 +419,9 @@ two differential equations and two algebraic equations from Kirchhoff's laws:
 \end{aligned}
 ```
 
-```julia
+```@example ex_lrc_en
 using DiffSol
+using Plots
 
 ode = DiffSol.Ode("""
 R { 100.0 } L { 1.0 } C { 0.001 } V0 { 10 } omega { 100.0 }
@@ -454,7 +457,7 @@ out_i {
 
 solution = solve(ode, Float64[], 1.0)
 
-solution.ys[1, end]   # output current iR
+plot(solution; label = "iR", ylabel = "current [A]", lw = 2, title = "LRC Low-Pass Filter")
 ```
 
 Because `out_i { iR }` is specified, `ode.nout` is 1 while `ode.nstates` is 4,
@@ -478,8 +481,9 @@ $x + y + z = 1$ as an algebraic constraint yields a semi-explicit DAE:
 with $k_1 = 0.04$, $k_2 = 10^4$, $k_3 = 3 \times 10^7$, and initial state
 $(x, y, z) = (1, 0, 0)$:
 
-```julia
+```@example ex_robertson_en
 using DiffSol
+using Plots
 
 ode = DiffSol.Ode("""
 in_i { k1 = 0.04, k2 = 10000, k3 = 30000000 }
@@ -516,11 +520,13 @@ ode.rtol = 1e-4
 ode.atol = 1e-8
 
 params = [0.04, 1e4, 3e7]
-t_eval = [0.0, 0.4, 4.0, 40.0, 400.0, 4e3, 4e4, 4e5, 4e6, 4e7, 4e8, 4e9, 4e10]
+t_eval = 10.0 .^ range(-5, 10; length = 200)
 solution = DiffSol.solve_dense(ode, params, t_eval)
 
 ys, ts = solution.ys, solution.ts
-println("t = ", ts[end], ": (x, y, z) = ", Tuple(ys[:, end]))
+plot(ts, [ys[1, :], 1e4 .* ys[2, :], ys[3, :]];
+     xaxis = :log10, xlabel = "t", ylabel = "concentration",
+     label = ["x" "1e4 * y" "z"], lw = 2, title = "Robertson Stiff DAE")
 ```
 
 Because $y$ remains on the order of $10^{-5}$, setting a tight `atol` enables
@@ -545,8 +551,9 @@ is discretized on 21 grid points with Dirichlet boundary conditions and an
 elevated initial temperature in the center 10 points. `A_ij` is the second-order
 finite-difference matrix and `b_i` encodes the boundary conditions:
 
-```julia
+```@example ex_heat_en
 using DiffSol
+using Plots
 
 ode = DiffSol.Ode("""
 D { 0.1 }
@@ -577,10 +584,15 @@ out_i {
 }
 """; matrix_type = DiffSol.NalgebraDense)
 
-solution = solve(ode, Float64[], 0.1)
+t_eval = [0.0, 0.01, 0.05, 0.1, 0.2]
+solution = DiffSol.solve_dense(ode, Float64[], t_eval)
 
-size(solution.ys)          # (21, nts)
-solution.ys[:, end]        # final temperature profile
+x_grid = range(0.0, 1.0; length = 21)
+ys = solution.ys
+plot(x_grid, ys;
+     xlabel = "x", ylabel = "temperature u",
+     label = permutedims(["t = $t" for t in t_eval]),
+     lw = 2, title = "1D Heat Equation")
 ```
 
 For larger spatial grids, switch to `matrix_type = DiffSol.FaerSparse`. You can

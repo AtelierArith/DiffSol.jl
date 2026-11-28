@@ -2,9 +2,9 @@
 
 このページでは，[Modelling with Diffsol](https://martinjrobins.github.io/diffsol/)
 と [pydiffsol のドキュメント](https://pydiffsol.readthedocs.io/en/latest/) で
-扱われている例題を網羅的に Julia（`DiffSol.jl`）へ移植しています．プロット用の
-パッケージには依存せず，数値の確認だけを行います．可視化する場合は `Plots.jl`
-や `CairoMakie.jl` などを別途追加してください．
+扱われている例題を網羅的に Julia（`DiffSol.jl`）へ移植しています．各例の図は
+`DiffSol.jl` の `RecipesBase` レシピ（`plot(solution)`）を用いて `Plots.jl` で
+描画しています．
 
 感度解析とデータへのフィッティング（捕食者-被食者系，バネ-質量系，Neural ODE）
 は [感度解析とパラメータ推定](sensitivity.md) を，剛性比較や並列アンサンブルは
@@ -63,7 +63,10 @@ end
 初期値をパラメータ `in { y0 = 1 }` にすれば，モデルを再コンパイルせずに
 位相平面上の複数の軌道を計算できます．
 
-```julia
+```@example ex_lv_ja
+using DiffSol
+using Plots
+
 ode = DiffSol.Ode("""
 in { y0 = 1 }
 a { 2.0/3.0 } b { 4.0/3.0 } c { 1.0 } d { 1.0 }
@@ -77,13 +80,12 @@ F_i {
 }
 """; linear_solver = DiffSol.Lu)
 
+p = plot(; xlabel = "prey", ylabel = "predator", title = "Lotka-Volterra Phase Portrait")
 for y0 in 1.0:5.0
     solution = solve(ode, [y0], 40.0)
-    ys = solution.ys
-    prey, predator = ys[1, :], ys[2, :]
-    println("y0 = ", y0,
-            ": (prey, predator) = (", prey[end], ", ", predator[end], ")")
+    plot!(p, solution; idxs = (1, 2), label = "y0 = $(Int(y0))")
 end
+p
 ```
 
 `out` を書いていないので `solution.ys` の行は状態 $x, y$ に対応します．
@@ -114,8 +116,9 @@ $v = dx/dt$ を導入して 2 本の 1 階 ODE にします．
 \end{aligned}
 ```
 
-```julia
+```@example ex_smd_ja
 using DiffSol
+using Plots
 
 ode = DiffSol.Ode("""
 k { 1.0 } m { 1.0 } c { 0.1 }
@@ -129,12 +132,10 @@ F_i {
 }
 """; matrix_type = DiffSol.NalgebraDense)
 
-t_eval = 0.0:0.1:5.0
+t_eval = 0.0:0.1:20.0
 solution = DiffSol.solve_dense(ode, Float64[], t_eval)
 
-solution.ts
-solution.ys[1, :]   # 位置 x
-solution.ys[2, :]   # 速度 v
+plot(solution; label = ["position x" "velocity v"], lw = 2, title = "Spring-Mass-Damper")
 ```
 
 `t_eval` を指定すると，各時刻での位置と速度がそのまま得られます．
@@ -163,8 +164,9 @@ Q_{p1}\left(\frac{q_c}{V_c} - \frac{q_{p1}}{V_{p1}}\right)
 投与時刻 `tdose_i` と投与量 `dose_i` を `stop_i` と `reset_i` で処理します．
 `reset_i` の中で `N` は現在のイベント（モデル）番号です．
 
-```julia
+```@example ex_pk_ja
 using DiffSol
+using Plots
 
 ode = DiffSol.Ode("""
 in_i {
@@ -197,8 +199,8 @@ reset_i {
 params = [1000.0, 1000.0, 100.0, 50.0]
 solution = solve(ode, params, 24.0)
 
-solution.ys[1, end]   # 中心コンパートメント
-solution.ys[2, end]   # 末梢コンパートメント
+plot(solution; label = ["qc (central)" "qp1 (peripheral)"], ylabel = "amount", lw = 2,
+     title = "2-Compartment Drug Delivery")
 ```
 
 ### 反発するボール（状態依存イベント）
@@ -215,8 +217,9 @@ solution.ys[2, end]   # 末梢コンパートメント
 
 地面に到達したら積分を止め，速度を $v^+ = -e v^-$ にリセットします．
 
-```julia
+```@example ex_ball_ja
 using DiffSol
+using Plots
 
 ode = DiffSol.Ode("""
 in_i {
@@ -243,13 +246,10 @@ reset_i {
      ode_solver = DiffSol.Tsit45,
      linear_solver = DiffSol.Lu)
 
-DiffSol.has_stop(ode)   # true
-
 t_eval = 0.0:0.01:10.0
 solution = DiffSol.solve_dense(ode, [9.81, 10.0, 0.8], t_eval)
 
-solution.ys[1, end]   # 最後の高さ
-solution.ys[2, end]   # 最後の速度
+plot(solution; idxs = 1, label = "height x", ylabel = "x [m]", lw = 2, title = "Bouncing Ball")
 ```
 
 `solve_dense` はイベントを処理しながら `t_eval` の各時刻を出力します．
@@ -338,8 +338,9 @@ $I$ が下限 $I_{\text{low}} = 20$ まで下がると通常モードへ戻る�
 停止条件 $\mathbf{s}(\mathbf{y}, t) = [I - I_{\text{low}},\, I - I_{\text{high}}]^T$
 で表します．
 
-```julia
+```@example ex_sir_ja
 using DiffSol
+using Plots
 
 ode = DiffSol.Ode("""
 population { 1000.0 }
@@ -375,7 +376,9 @@ reset_i {
      ode_solver = DiffSol.Bdf)
 
 solution = solve(ode, Float64[], 300.0)
-solution.ys[:, end]
+
+plot(solution; label = ["S" "I" "R"], ylabel = "population", lw = 2,
+     title = "Epidemic SIR with Policy Switching")
 ```
 
 **ポイント:** 状態変数そのものは不連続に変化しませんが，`DiffSol.jl`（`diffsol-c`）
@@ -411,8 +414,9 @@ LRC ローパスフィルタを，電流 $i_R, i_L, i_C$ と電圧 $V$ の 4 変
 \end{aligned}
 ```
 
-```julia
+```@example ex_lrc_ja
 using DiffSol
+using Plots
 
 ode = DiffSol.Ode("""
 R { 100.0 } L { 1.0 } C { 0.001 } V0 { 10 } omega { 100.0 }
@@ -448,7 +452,7 @@ out_i {
 
 solution = solve(ode, Float64[], 1.0)
 
-solution.ys[1, end]   # 出力 iR
+plot(solution; label = "iR", ylabel = "current [A]", lw = 2, title = "LRC Low-Pass Filter")
 ```
 
 `out_i { iR }` を書いているので `ode.nout` は 1，`ode.nstates` は 4 です．
@@ -471,8 +475,9 @@ Robertson 問題は，反応速度定数が何桁も異なる 3 種の化学物�
 既定の速度定数は $k_1 = 0.04$，$k_2 = 10^4$，$k_3 = 3 \times 10^7$，初期値は
 $(x, y, z) = (1, 0, 0)$ です．
 
-```julia
+```@example ex_robertson_ja
 using DiffSol
+using Plots
 
 ode = DiffSol.Ode("""
 in_i { k1 = 0.04, k2 = 10000, k3 = 30000000 }
@@ -509,11 +514,13 @@ ode.rtol = 1e-4
 ode.atol = 1e-8
 
 params = [0.04, 1e4, 3e7]
-t_eval = [0.0, 0.4, 4.0, 40.0, 400.0, 4e3, 4e4, 4e5, 4e6, 4e7, 4e8, 4e9, 4e10]
+t_eval = 10.0 .^ range(-5, 10; length = 200)
 solution = DiffSol.solve_dense(ode, params, t_eval)
 
 ys, ts = solution.ys, solution.ts
-println("t = ", ts[end], ": (x, y, z) = ", Tuple(ys[:, end]))
+plot(ts, [ys[1, :], 1e4 .* ys[2, :], ys[3, :]];
+     xaxis = :log10, xlabel = "t", ylabel = "concentration",
+     label = ["x" "1e4 * y" "z"], lw = 2, title = "Robertson Stiff DAE")
 ```
 
 成分 $y$ の大きさが $10^{-5}$ 程度と非常に小さいため，`atol` を小さく設定する
@@ -538,8 +545,9 @@ println("t = ", ts[end], ": (x, y, z) = ", Tuple(ys[:, end]))
 を空間方向に 21 点で離散化し，両端に Dirichlet 境界条件，中央の 10 点だけ
 初期温度を上げた例です．`A_ij` は 2 階差分の行列，`b_i` は境界条件です．
 
-```julia
+```@example ex_heat_ja
 using DiffSol
+using Plots
 
 ode = DiffSol.Ode("""
 D { 0.1 }
@@ -570,10 +578,15 @@ out_i {
 }
 """; matrix_type = DiffSol.NalgebraDense)
 
-solution = solve(ode, Float64[], 0.1)
+t_eval = [0.0, 0.01, 0.05, 0.1, 0.2]
+solution = DiffSol.solve_dense(ode, Float64[], t_eval)
 
-size(solution.ys)          # (21, nts)
-solution.ys[:, end]        # 最終時刻の温度分布
+x_grid = range(0.0, 1.0; length = 21)
+ys = solution.ys
+plot(x_grid, ys;
+     xlabel = "x", ylabel = "temperature u",
+     label = permutedims(["t = $t" for t in t_eval]),
+     lw = 2, title = "1D Heat Equation")
 ```
 
 格子点が多い大規模な系では `matrix_type = DiffSol.FaerSparse` が適しています．
