@@ -371,6 +371,24 @@ plot(sol; idxs = (0, 2))       # 0 は時刻 t を表す (t vs y2)
 plot(sol; idxs = (1, 2, 3))    # 3 次元の位相空間
 ```
 
+たとえば Lotka-Volterra 方程式の解を時系列と位相平面で描画すると次のようになります．
+
+```@example usage_plot_ja
+using DiffSol
+using Plots
+
+lv = DiffSol.Ode("""
+a { 2.0/3.0 } b { 4.0/3.0 } c { 1.0 } d { 1.0 }
+u_i { y1 = 1.0, y2 = 1.0 }
+F_i { a * y1 - b * y1 * y2, c * y1 * y2 - d * y2 }
+""")
+sol = solve(lv, Float64[], 40.0)
+
+p1 = plot(sol; label = ["prey" "predator"], title = "Time series")
+p2 = plot(sol; idxs = (1, 2), xlabel = "prey", ylabel = "predator", title = "Phase portrait")
+plot(p1, p2; layout = (1, 2), size = (800, 320))
+```
+
 ### Makie.jl
 
 ```julia

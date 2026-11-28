@@ -370,6 +370,25 @@ plot(sol; idxs = (0, 2))       # component 2 vs time (0 refers to t)
 plot(sol; idxs = (1, 2, 3))    # 3D phase portrait
 ```
 
+For example, plotting a Lotka-Volterra solution both over time and in the phase
+plane:
+
+```@example usage_plot_en
+using DiffSol
+using Plots
+
+lv = DiffSol.Ode("""
+a { 2.0/3.0 } b { 4.0/3.0 } c { 1.0 } d { 1.0 }
+u_i { y1 = 1.0, y2 = 1.0 }
+F_i { a * y1 - b * y1 * y2, c * y1 * y2 - d * y2 }
+""")
+sol = solve(lv, Float64[], 40.0)
+
+p1 = plot(sol; label = ["prey" "predator"], title = "Time series")
+p2 = plot(sol; idxs = (1, 2), xlabel = "prey", ylabel = "predator", title = "Phase portrait")
+plot(p1, p2; layout = (1, 2), size = (800, 320))
+```
+
 ### Makie.jl
 
 ```julia
