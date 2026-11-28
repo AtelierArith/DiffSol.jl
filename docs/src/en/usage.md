@@ -347,6 +347,44 @@ solution = DiffSol.solve_dense(ode, [9.81, 10.0, 0.8], 0.0:0.01:10.0)
 For multi-event dosing schedules using `stop_i` and `reset_i`, see
 [Modelling & Examples](examples.md).
 
+## Plotting Solutions
+
+`DiffSol.jl` defines plotting recipes for [`Solution`](@ref) via `RecipesBase.jl`
+(for `Plots.jl`) and a weak-dependency package extension for `Makie.jl`
+(`CairoMakie`, `GLMakie`, `WGLMakie`, etc.). Neither plotting package is loaded
+unless you import it yourself.
+
+### Plots.jl
+
+```julia
+using DiffSol
+using Plots
+
+sol = solve(ode, [1.0], 10.0)
+
+plot(sol)                      # all components vs time t
+plot(sol; idxs = 1)            # single component vs time
+plot(sol; idxs = [1, 3])       # selected components vs time
+plot(sol; idxs = (1, 2))       # 2D phase portrait (y1 vs y2)
+plot(sol; idxs = (0, 2))       # component 2 vs time (0 refers to t)
+plot(sol; idxs = (1, 2, 3))    # 3D phase portrait
+```
+
+### Makie.jl
+
+```julia
+using DiffSol
+using CairoMakie   # or GLMakie / WGLMakie
+
+sol = solve(ode, [1.0], 10.0)
+
+plot(sol)                      # Series plot of all components vs time
+plot(sol; idxs = [1, 3])       # selected components
+plot(sol; idxs = (1, 2))       # 2D phase portrait
+lines(sol; idxs = 1)           # single component as a Lines plot
+lines(sol; idxs = (1, 2, 3))   # 3D phase portrait
+```
+
 ## Copying and Serialization
 
 ```julia
