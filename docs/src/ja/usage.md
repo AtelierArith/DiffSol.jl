@@ -348,6 +348,44 @@ solution = DiffSol.solve_dense(ode, [9.81, 10.0, 0.8], 0.0:0.01:10.0)
 `stop_i` と `reset_i` を使う複数イベントの例（投与時刻ごとのリセット）は
 [モデリングと例](examples.md) を参照してください．
 
+## 解のプロット
+
+`DiffSol.jl` は [`Solution`](@ref) に対して，`Plots.jl` 向けの
+`RecipesBase.jl` レシピと，`Makie.jl`（`CairoMakie` / `GLMakie` / `WGLMakie`
+など）向けの Package Extension を提供しています．どちらのプロットパッケージも
+利用者が自分で `using` したときにだけ有効になり，通常のロードコストには影響しません．
+
+### Plots.jl
+
+```julia
+using DiffSol
+using Plots
+
+sol = solve(ode, [1.0], 10.0)
+
+plot(sol)                      # 全成分の時間変化
+plot(sol; idxs = 1)            # 特定成分のみの時間変化
+plot(sol; idxs = [1, 3])       # 複数成分を選択して描画
+plot(sol; idxs = (1, 2))       # 2 次元の位相平面 (y1 vs y2)
+plot(sol; idxs = (0, 2))       # 0 は時刻 t を表す (t vs y2)
+plot(sol; idxs = (1, 2, 3))    # 3 次元の位相空間
+```
+
+### Makie.jl
+
+```julia
+using DiffSol
+using CairoMakie   # または GLMakie / WGLMakie
+
+sol = solve(ode, [1.0], 10.0)
+
+plot(sol)                      # 全成分の Series プロット
+plot(sol; idxs = [1, 3])       # 複数成分を選択して描画
+plot(sol; idxs = (1, 2))       # 2 次元の位相平面
+lines(sol; idxs = 1)           # 単一成分の Lines プロット
+lines(sol; idxs = (1, 2, 3))   # 3 次元の位相空間
+```
+
 ## コピーとシリアライズ
 
 ```julia

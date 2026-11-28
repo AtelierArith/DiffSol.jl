@@ -1,5 +1,6 @@
 module DiffSol
 
+using RecipesBase
 using RustCall
 
 # Keep the exported surface minimal: the type users construct (`Ode`), the type
@@ -15,6 +16,7 @@ include("bindings.jl")
 include("types.jl")
 include("options.jl")
 include("solution.jl")
+include("recipes.jl")
 include("ode.jl")
 
 end # module DiffSol
