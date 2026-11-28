@@ -71,17 +71,26 @@ julia> solution.ys[1, end]
 
 - [インストール](installation.md): ビルド方法とオプション機能
 - [チュートリアル](tutorial.md): 最小例から一歩ずつ
-- [使い方](usage.md): DiffSL の書き方，設定，許容誤差，求解，感度解析
-- [モデリングと例](examples.md): 1 階 ODE，高階 ODE，離散イベント，DAE，PDE（[Modelling with Diffsol](https://martinjrobins.github.io/diffsol/) と [pydiffsol](https://pydiffsol.readthedocs.io/en/latest/) の例を移植）
+- [使い方](usage.md): DiffSL の書き方，設定，許容誤差，初期化，求解，感度解析
+- [モデリングと例](examples.md): 1 階 ODE，高階 ODE，離散イベント，ハイブリッド ODE，DAE，PDE（[Modelling with Diffsol](https://martinjrobins.github.io/diffsol/) と [pydiffsol](https://pydiffsol.readthedocs.io/en/latest/) の例を移植）
+- [感度解析とパラメータ推定](sensitivity.md): 前向き感度，連続/離散 adjoint，データフィッティング，Neural ODE
+- [パフォーマンスとベンチマーク](performance.md): 剛性 vs 非剛性，イベントと多段階ソルバ，CPU 並列アンサンブル，ベンチマーク
 - [API リファレンス](api.md): 型・関数・プロパティと MWE
 - [pydiffsol との対応](pydiffsol.md): Python 版との違いと対応表
 
 ## バージョン情報
 
-```julia
-julia> DiffSol.version(), DiffSol.diffsol_version(), DiffSol.diffsl_version(),
-       DiffSol.diffsol_c_version()
-("0.1.0", "0.16.2", "0.12.6", "0.5.2")
+```julia-repl
+julia> DiffSol.versioninfo()
+DiffSol.jl 0.1.0
+  facade crate:    0.1.0
+  diffsol-c:       0.5.2
+  diffsol:         0.16.2
+  diffsl:          0.12.6
+  JIT backend:     cranelift
+  KLU available:   false
+  sensitivities:   false
+  serialization:   false
 ```
 
 実際の値は解決された依存関係によって変わります．`using DiffSol` で公開される

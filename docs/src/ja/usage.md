@@ -21,7 +21,7 @@ DiffSol.solve_dense
 DiffSol.Bdf
 DiffSol.NalgebraDense
 DiffSol.y0
-DiffSol.version()
+DiffSol.versioninfo()
 ```
 
 これは，`Default` や `Bdf` のような一般的な名前が利用者のモジュールの名前と
@@ -135,50 +135,63 @@ ode.sens_rtol = nothing
 
 ### 許容誤差と適応ステップ制御
 
-`diffsol` の各ソルバは，各ステップでの局所誤差推定値 $e_i$ が相対許容誤差
-`rtol` と絶対許容誤差 `atol` から決まる重み付きノルム
+`diffsol` の各ソルバは，1 ステップあたりの局所打切り誤差（Local Truncation Error, LTE）
+$\delta_i$ が相対許容誤差 `rtol` と絶対許容誤差 `atol` から決まる重み付き平均二乗誤差ノルム
 
 ```math
-\|e\|_{\text{WRMS}} = \sqrt{\frac{1}{N} \sum_{i=1}^{N}
-\left(\frac{e_i}{\text{atol} + \text{rtol} \cdot |y_i|}\right)^2} \le 1
+|\delta| = \frac{1}{n} \sum_{i=1}^{n}
+\left(\frac{\delta_i}{|y_i| \cdot \text{rtol} + \text{atol}}\right)^2 \le 1
 ```
 
-を満たすように時間刻み幅 $h$ を自動調整します．
+を満たすように時間刻み幅 $h$ を自動調整します（既定値は `rtol = 1e-6`，`atol = 1e-6`）．
 
-- `rtol` は解が大きい領域での有効桁数（相対精度）を制御します．
-- `atol` は解が 0 に近い領域での誤差上限を制御します．特に剛性問題（例:
-  [Robertson 化学反応系](examples.md)）では，成分のスケールが大きく異なるため
-  `atol` を十分に小さく設定することが重要です．
-- 感度解析や出力積分では，`sens_rtol`/`sens_atol`，`out_rtol`/`out_atol`，
-  `param_rtol`/`param_atol` で個別に許容誤差を上書きできます．
+- **`rtol` と `atol`**: `rtol` は解が大きい領域での相対精度，`atol` は解が 0 に近い
+  領域での絶対精度を制御します．剛性問題（例: [Robertson 化学反応系](examples.md)）では，
+  成分のスケールが大きく異なるため `atol` を十分に小さく設定することが重要です．
+- **出力積分の誤差制御**: `ode.integrate_out = true` に加えて `ode.out_rtol`・
+  `ode.out_atol` を設定すると，状態と出力積分の両方の誤差ノルムの最大値でステップ幅を
+  制御します．`nothing` を代入すると出力誤差制御を無効化できます．
+- **前向き感度の誤差制御**: 既定では感度はステップ幅制御に含まれません．
+  `ode.sens_rtol` と `ode.sens_atol` を設定すると，$n_p$ 組の感度方程式の誤差も
+  ステップ幅制御に含まれます．
+- **Adjoint のパラメータ勾配誤差制御**: 連続 adjoint の後向きパスでパラメータ勾配積分も
+  誤差制御に含めたい場合は `ode.param_rtol` と `ode.param_atol` を設定します．
+- **大域誤差との違い**: LTE は 1 ステップあたりの誤差であり，積分終了時の大域誤差
+  （解析解との差）とは一致しません．より高い大域精度が必要な場合は `rtol`/`atol` を
+  さらに小さく設定します．
 
-### ソルバオプション
+### 初期化とソルバオプション
+
+特異な質量行列をもつ半陰的 DAE では，陰的ソルバ（`Bdf`, `Esdirk34`, `TrBdf2`）の
+求解開始時に代数拘束を満たす一貫した初期条件（consistent initial condition）を
+Newton 法で自動的に求めます（`Tsit45` は陽的手法のため質量行列には非対応です）．
+この初期条件計算の挙動は `ode.ic_options` で調整できます．
 
 `ode.options` と `ode.ic_options` は，同じ `Ode` が持つ設定へのハンドルです．
 どちらのハンドルから書き込んでも `ode` 側に反映されます．
 
 `ode.options` のフィールド:
 
-| フィールド | 型 |
-| --- | --- |
-| `max_nonlinear_solver_iterations` | `Int` |
-| `max_error_test_failures` | `Int` |
-| `update_jacobian_after_steps` | `Int` |
-| `update_rhs_jacobian_after_steps` | `Int` |
-| `threshold_to_update_jacobian` | `Float64` |
-| `threshold_to_update_rhs_jacobian` | `Float64` |
-| `min_timestep` | `Float64` |
+| フィールド | 型 | 説明 |
+| --- | --- | --- |
+| `max_nonlinear_solver_iterations` | `Int` | 非線形ソルバ（Newton 法）の最大反復回数（既定 10） |
+| `max_error_test_failures` | `Int` | 1 ステップでの誤差テスト失敗の最大許容回数（既定 40） |
+| `update_jacobian_after_steps` | `Int` | 線形ソルバの分解を再計算する最大ステップ間隔（既定 20） |
+| `update_rhs_jacobian_after_steps` | `Int` | 右辺ヤコビアンを再評価する最大ステップ間隔（既定 50） |
+| `threshold_to_update_jacobian` | `Float64` | ヤコビアン分解を更新するステップ幅変化の閾値 |
+| `threshold_to_update_rhs_jacobian` | `Float64` | 右辺ヤコビアンを更新するステップ幅変化の閾値 |
+| `min_timestep` | `Float64` | 最小時間刻み幅（既定は計算機イプシロン） |
 
-`ode.ic_options` のフィールド:
+`ode.ic_options` のフィールド（DAE の一貫初期条件 Newton 求解用）:
 
-| フィールド | 型 |
-| --- | --- |
-| `use_linesearch` | `Bool` |
-| `max_linesearch_iterations` | `Int` |
-| `max_newton_iterations` | `Int` |
-| `max_linear_solver_setups` | `Int` |
-| `step_reduction_factor` | `Float64` |
-| `armijo_constant` | `Float64` |
+| フィールド | 型 | 説明 |
+| --- | --- | --- |
+| `use_linesearch` | `Bool` | バックトラッキング直線探索を使うか（既定 `true`） |
+| `max_linesearch_iterations` | `Int` | 直線探索の最大反復回数（既定 10） |
+| `max_newton_iterations` | `Int` | 初期条件 Newton 法の最大反復回数（既定 10） |
+| `max_linear_solver_setups` | `Int` | 線形ソルバ再構築の最大回数（既定 4） |
+| `step_reduction_factor` | `Float64` | 直線探索でのステップ縮小率（既定 `0.5`） |
+| `armijo_constant` | `Float64` | 直線探索の Armijo 定数（既定 `1e-4`） |
 
 ```julia
 ode.options.max_nonlinear_solver_iterations = 20
@@ -388,7 +401,7 @@ end
 ## 機能とバージョンの問い合わせ
 
 ```julia
-DiffSol.version()                  # この Julia パッケージ（ファサード crate）
+DiffSol.versioninfo()              # パッケージ・クレート・JIT・機能一覧を表示
 DiffSol.diffsol_c_version()        # diffsol-c
 DiffSol.diffsol_version()          # diffsol
 DiffSol.diffsl_version()           # diffsl

@@ -50,7 +50,8 @@ end
 function _option_getprop(handle, fields, name::Symbol)
     name in fields || throw(ArgumentError(
         "no option `$name`; available: $(join(fields, ", "))"))
-    return _check(getproperty(Native, name)(handle))
+    value = _check(getproperty(Native, name)(handle))
+    return value isa Unsigned ? Int(value) : value
 end
 
 function _option_setprop!(handle, fields, name::Symbol, value)

@@ -36,4 +36,4 @@ _as_params(values::Tuple{Vararg{Real}}) = collect(Float64, values)
 
 # Convenience aliases used by the public API.
 _params(params) = _as_params(params)
-_vector(values::AbstractVector{<:Real}) = _as_params(values)
+_vector(values) = _as_params(values)

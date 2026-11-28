@@ -186,7 +186,7 @@ converted to `Vector{Float64}`.
 
 Only `Ode`, `Solution`, `solve` and `DiffSolError` are exported. Every other
 name is qualified — `DiffSol.solve_dense`, `DiffSol.y0`, `DiffSol.Bdf`,
-`DiffSol.version()` — so `using DiffSol` cannot collide with a name in your
+`DiffSol.versioninfo()` — so `using DiffSol` cannot collide with a name in your
 module.
 
 The solver's floating-point type is a **Julia type parameter**, not an enum:
@@ -298,7 +298,7 @@ The Julia API covers the whole `pydiffsol` surface:
 | `Solution.ys`, `.ts`, `.sens` | `solution.ys`, `.ts`, `.sens` |
 | `copy.copy` / `copy.deepcopy` | `copy` / `deepcopy` |
 | pickle via serde | `to_json` / `from_json` |
-| `version`, `diffsol_version`, `diffsl_version`, `diffsol_c_version`, `default_enabled_jit_backend` | same, plus `sensitivities_supported` / `serialization_supported` |
+| `version`, `diffsol_version`, `diffsl_version`, `diffsol_c_version`, `default_enabled_jit_backend` | `versioninfo`, `diffsol_version`, `diffsl_version`, `diffsol_c_version`, `default_jit_backend`, `sensitivities_supported`, `serialization_supported` |
 
 Not exposed, because `diffsol-c` does not expose them either: precompiled
 external DiffSL modules (`new_external` / `new_external_dynamic`), the C FFI
@@ -318,15 +318,22 @@ Known differences from `pydiffsol`:
 
 ## Version information
 
-```julia
-julia> DiffSol.version(), DiffSol.diffsol_version(), DiffSol.diffsl_version(),
-       DiffSol.diffsol_c_version()
-("0.1.0", "0.16.2", "0.12.6", "0.5.2")
+```julia-repl
+julia> DiffSol.versioninfo()
+DiffSol.jl 0.1.0
+  facade crate:    0.1.0
+  diffsol-c:       0.5.2
+  diffsol:         0.16.2
+  diffsl:          0.12.6
+  JIT backend:     cranelift
+  KLU available:   false
+  sensitivities:   false
+  serialization:   false
 ```
 
-`DiffSol.version()` is this Julia package (facade crate); the other three are resolved
-from the facade's `Cargo.lock` at build time. Exact values depend on the
-resolved dependency graph.
+`DiffSol.versioninfo()` prints the Julia package version, underlying Rust crate
+versions (resolved from the facade's `Cargo.lock` at build time), active JIT
+backend, and enabled optional features.
 
 ## Examples
 

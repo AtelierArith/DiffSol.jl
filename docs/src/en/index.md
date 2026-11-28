@@ -74,17 +74,26 @@ error tolerances. To evaluate the solution at specific output times, use
 
 - [Installation](installation.md): build setup and optional features (LLVM, KLU)
 - [Tutorial](tutorial.md): step-by-step introduction from a minimal example
-- [Usage](usage.md): DiffSL basics, configuration, tolerances, solving, sensitivities, and serialization
-- [Modelling & Examples](examples.md): first-order ODEs, higher-order ODEs, discrete events, DAEs, and PDEs (ported from [Modelling with Diffsol](https://martinjrobins.github.io/diffsol/) and [pydiffsol](https://pydiffsol.readthedocs.io/en/latest/))
+- [Usage](usage.md): DiffSL basics, configuration, tolerances, initialization, solving, and serialization
+- [Modelling & Examples](examples.md): first-order ODEs, higher-order ODEs, discrete events, hybrid ODEs, DAEs, and PDEs (ported from [Modelling with Diffsol](https://martinjrobins.github.io/diffsol/) and [pydiffsol](https://pydiffsol.readthedocs.io/en/latest/))
+- [Sensitivity Analysis & Fitting](sensitivity.md): forward sensitivities, continuous & discrete adjoints, parameter fitting, and Neural ODEs
+- [Performance & Benchmarks](performance.md): stiff vs non-stiff, events & multistep solvers, CPU parallel ensembles, and benchmarks
 - [API Reference](api.md): types, functions, properties, docstrings, and MWEs
 - [Comparison with pydiffsol](pydiffsol.md): API mapping and differences from Python
 
 ## Version Information
 
-```julia
-julia> DiffSol.version(), DiffSol.diffsol_version(), DiffSol.diffsl_version(),
-       DiffSol.diffsol_c_version()
-("0.1.0", "0.16.2", "0.12.6", "0.5.2")
+```julia-repl
+julia> DiffSol.versioninfo()
+DiffSol.jl 0.1.0
+  facade crate:    0.1.0
+  diffsol-c:       0.5.2
+  diffsol:         0.16.2
+  diffsl:          0.12.6
+  JIT backend:     cranelift
+  KLU available:   false
+  sensitivities:   false
+  serialization:   false
 ```
 
 Actual values depend on the resolved dependencies. `using DiffSol` exports only

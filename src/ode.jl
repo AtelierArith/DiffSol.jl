@@ -157,7 +157,12 @@ An independent copy of the compiled problem, restored from its serialized
 form. Requires [`serialization_supported`](@ref) (an LLVM build); a
 Cranelift-only build raises [`DiffSolError`](@ref).
 """
-Base.deepcopy_internal(ode::Ode, ::IdDict) = from_json(to_json(ode))
+function Base.deepcopy_internal(ode::Ode, stackdict::IdDict)
+    haskey(stackdict, ode) && return stackdict[ode]
+    copied = from_json(to_json(ode))
+    stackdict[ode] = copied
+    return copied
+end
 
 function Base.show(io::IO, ode::Ode{T}) where {T}
     print(io, "DiffSol.Ode(", ode.nstates, " states, ", ode.nparams,
@@ -198,6 +203,20 @@ function solve_dense(ode::Ode{T}, params, t_eval) where {T}
     return Solution{T}(_check(Native.solve_dense(_handle(ode), _params(params), _params(t_eval))))
 end
 
+function _require_sensitivities(ode::Ode, op::AbstractString)
+    if !sensitivities_supported()
+        throw(DiffSolError(
+            "$op need the LLVM JIT backend, but this build uses " *
+            "`$(default_jit_backend())`"))
+    end
+    if ode.jit_backend !== Llvm
+        throw(DiffSolError(
+            "$op need the LLVM JIT backend, but this Ode was compiled with " *
+            "`$(ode.jit_backend)`"))
+    end
+    return nothing
+end
+
 """
     solve_fwd_sens(ode::Ode, params, t_eval) -> Solution
 
@@ -208,9 +227,7 @@ DiffSL derives the sensitivity equations with autodiff, so this requires a
 build with the LLVM JIT backend; see [`sensitivities_supported`](@ref).
 """
 function solve_fwd_sens(ode::Ode{T}, params, t_eval) where {T}
-    sensitivities_supported() || throw(DiffSolError(
-        "forward sensitivities need the LLVM JIT backend, but this build uses " *
-        "`$(default_jit_backend())`"))
+    _require_sensitivities(ode, "forward sensitivities")
     return Solution{T}(_check(Native.solve_fwd_sens(_handle(ode), _params(params), _params(t_eval))))
 end
 
@@ -222,9 +239,7 @@ Solve the continuous adjoint for the integral of the model output from `t0` to
 `nparams × nout` matrix.
 """
 function solve_continuous_adjoint(ode::Ode{T}, params, final_time::Real) where {T}
-    sensitivities_supported() || throw(DiffSolError(
-        "the adjoint solves need the LLVM JIT backend, but this build uses " *
-        "`$(default_jit_backend())`"))
+    _require_sensitivities(ode, "the adjoint solves")
     nout = ode.nout
     nparams = ode.nparams
     integral = Vector{Float64}(undef, nout)
@@ -242,9 +257,7 @@ Forward discrete-adjoint pass.  The returned [`Solution`](@ref) keeps the
 checkpoint needed by [`solve_adjoint_bkwd`](@ref).
 """
 function solve_adjoint_fwd(ode::Ode{T}, params, t_eval) where {T}
-    sensitivities_supported() || throw(DiffSolError(
-        "the adjoint solves need the LLVM JIT backend, but this build uses " *
-        "`$(default_jit_backend())`"))
+    _require_sensitivities(ode, "the adjoint solves")
     return Solution{T}(_check(Native.solve_adjoint_fwd(_handle(ode), _params(params), _params(t_eval))))
 end
 
@@ -307,11 +320,26 @@ end
 # -- module-level queries -----------------------------------------------------
 
 """
-    version() -> String
+    versioninfo(io::IO=stdout)
 
-Version of the `deps/diffsol_jl` facade crate (this package's Rust layer).
+Print version and build capability information for `DiffSol.jl` and its
+underlying Rust crates (`diffsol_jl`, `diffsol-c`, `diffsol`, `diffsl`),
+including the default JIT backend and optional features (KLU, sensitivities,
+serialization).
 """
-version() = Native.version()
+function versioninfo(io::IO = stdout)
+    pkgver = something(pkgversion(@__MODULE__), Native.version())
+    println(io, "DiffSol.jl ", pkgver)
+    println(io, "  facade crate:    ", Native.version())
+    println(io, "  diffsol-c:       ", diffsol_c_version())
+    println(io, "  diffsol:         ", diffsol_version())
+    println(io, "  diffsl:          ", diffsl_version())
+    println(io, "  JIT backend:     ", default_jit_backend())
+    println(io, "  KLU available:   ", is_klu_available())
+    println(io, "  sensitivities:   ", sensitivities_supported())
+    println(io, "  serialization:   ", serialization_supported())
+    return nothing
+end
 
 """
     diffsol_c_version() -> String

@@ -259,14 +259,14 @@ Rust 側の失敗はすべて [`DiffSolError`](@ref) です．Julia 側のプロ
 
 ## バージョンと機能検出
 
-[`DiffSol.version`](@ref)，[`DiffSol.diffsol_c_version`](@ref)，
+[`DiffSol.versioninfo`](@ref)，[`DiffSol.diffsol_c_version`](@ref)，
 [`DiffSol.diffsol_version`](@ref)，[`DiffSol.diffsl_version`](@ref)，
 [`DiffSol.default_jit_backend`](@ref)，[`DiffSol.is_klu_available`](@ref)，
 [`DiffSol.is_sens_available`](@ref)，[`DiffSol.sensitivities_supported`](@ref)，
 [`DiffSol.serialization_supported`](@ref):
 
 ```julia
-DiffSol.version()
+DiffSol.versioninfo()
 DiffSol.diffsol_version()
 DiffSol.default_jit_backend()
 

@@ -89,7 +89,9 @@ end
 
     @test DiffSol.y0(ode, params) ≈ [0.1]
     @test DiffSol.rhs(ode, params, 0.0, [0.25]) ≈ [0.1875]
+    @test DiffSol.rhs(ode, (1.0, 1.0, 0.1), 0.0, (0.25,)) ≈ [0.1875]
     @test DiffSol.rhs_jac_mul(ode, params, 0.0, [0.25], [3.0]) ≈ [1.5]
+    @test DiffSol.rhs_jac_mul(ode, (1.0, 1.0, 0.1), 0.0, (0.25,), (3.0,)) ≈ [1.5]
     @test DiffSol.rhs(ode, [2.0, 1.0, 0.1], 0.0, [0.5]) ≈ [0.5]
 end
 
