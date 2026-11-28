@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>パフォーマンスとベンチマーク · DiffSol.jl</title><meta name="title" content="パフォーマンスとベンチマーク · DiffSol.jl"/><meta property="og:title" content="パフォーマンスとベンチマーク · DiffSol.jl"/><meta property="twitter:title" content="パフォーマンスとベンチマーク · DiffSol.jl"/><meta name="description" content="Documentation for DiffSol.jl."/><meta property="og:description" content="Documentation for DiffSol.jl."/><meta property="twitter:description" content="Documentation for DiffSol.jl."/><meta property="og:url" content="https://atelierarith.github.io/DiffSol.jl/ja/performance/"/><meta property="twitter:url" content="https://atelierarith.github.io/DiffSol.jl/ja/performance/"/><link rel="canonical" href="https://atelierarith.github.io/DiffSol.jl/ja/performance/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">DiffSol.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><span class="tocitem">English</span><ul><li><a class="tocitem" href="../../en/">Overview</a></li><li><a class="tocitem" href="../../en/installation/">Installation</a></li><li><a class="tocitem" href="../../en/tutorial/">Tutorial</a></li><li><a class="tocitem" href="../../en/usage/">Usage</a></li><li><a class="tocitem" href="../../en/examples/">Modelling &amp; Examples</a></li><li><a class="tocitem" href="../../en/sensitivity/">Sensitivity Analysis &amp; Fitting</a></li><li><a class="tocitem" href="../../en/performance/">Performance &amp; Benchmarks</a></li><li><a class="tocitem" href="../../en/api/">API Reference</a></li><li><a class="tocitem" href="../../en/pydiffsol/">Comparison with pydiffsol</a></li></ul></li><li><span class="tocitem">日本語</span><ul><li><a class="tocitem" href="../">ホーム</a></li><li><a class="tocitem" href="../installation/">インストール</a></li><li><a class="tocitem" href="../tutorial/">チュートリアル</a></li><li><a class="tocitem" href="../usage/">使い方</a></li><li><a class="tocitem" href="../examples/">モデリングと例</a></li><li><a class="tocitem" href="../sensitivity/">感度解析とパラメータ推定</a></li><li class="is-active"><a class="tocitem" href>パフォーマンスとベンチマーク</a><ul class="internal"><li><a class="tocitem" href="#1.-剛性問題と非剛性問題（Stiff-vs-Non-Stiff）"><span>1. 剛性問題と非剛性問題（Stiff vs Non-Stiff）</span></a></li><li><a class="tocitem" href="#2.-離散イベントと多段階ソルバ（BDF-vs-ESDIRK34）"><span>2. 離散イベントと多段階ソルバ（BDF vs ESDIRK34）</span></a></li><li><a class="tocitem" href="#3.-CPU-並列アンサンブル（多数の-ODE-を並列に解く）"><span>3. CPU 並列アンサンブル（多数の ODE を並列に解く）</span></a></li><li><a class="tocitem" href="#4.-ベンチマーク"><span>4. ベンチマーク</span></a></li></ul></li><li><a class="tocitem" href="../api/">API リファレンス</a></li><li><a class="tocitem" href="../pydiffsol/">pydiffsol との対応</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">日本語</a></li><li class="is-active"><a href>パフォーマンスとベンチマーク</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>パフォーマンスとベンチマーク</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/AtelierArith/DiffSol.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/AtelierArith/DiffSol.jl/blob/main/docs/src/ja/performance.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="パフォーマンスとベンチマーク"><a class="docs-heading-anchor" href="#パフォーマンスとベンチマーク">パフォーマンスとベンチマーク</a><a id="パフォーマンスとベンチマーク-1"></a><a class="docs-heading-anchor-permalink" href="#パフォーマンスとベンチマーク" title="Permalink"></a></h1><p>このページでは，<a href="https://martinjrobins.github.io/diffsol/performance/performance.html">diffsol book の Performance 章および Benchmarks 章</a> の内容を <code>DiffSol.jl</code> 向けに移植しています．</p><hr/><h2 id="1.-剛性問題と非剛性問題（Stiff-vs-Non-Stiff）"><a class="docs-heading-anchor" href="#1.-剛性問題と非剛性問題（Stiff-vs-Non-Stiff）">1. 剛性問題と非剛性問題（Stiff vs Non-Stiff）</a><a id="1.-剛性問題と非剛性問題（Stiff-vs-Non-Stiff）-1"></a><a class="docs-heading-anchor-permalink" href="#1.-剛性問題と非剛性問題（Stiff-vs-Non-Stiff）" title="Permalink"></a></h2><p>ODE は大きく<strong>非剛性（non-stiff）</strong>と<strong>剛性（stiff）</strong>に分類されます． 剛性問題には次の特徴があります．</p><ul><li>時間スケールが大きく異なる速いモードと遅いモードが混在する（例: 減衰率 <span>$1$</span> と <span>$10^6$</span>）</li><li>ヤコビアン <span>$J(t, y) = \frac{\partial f}{\partial y}$</span> に負の実部が非常に大きい固有値がある</li><li>陽的ソルバでは解が滑らかに見えても安定性制約により極端に小さいステップ幅を強いられる</li></ul><p>なお，解が速く振動するだけでは剛性ではありません．たとえば <span>$\frac{dy}{dt} = \cos(1000 t)$</span> は精度のために小さいステップが必要ですが非剛性です．一方，</p><p class="math-container">\[\frac{dy}{dt} = -1000\bigl(y - \cos t\bigr) - \sin t, \qquad y(0) = 0\]</p><p>は解析解が <span>$y(t) = \cos t - e^{-1000t}$</span> であり，初期の急峻な過渡状態の後は滑らかな <span>$\cos t$</span> に沿って動くにもかかわらず，陽的ソルバは <span>$h \lesssim 0.003$</span> の安定性制約に 縛られ続けます．</p><h3 id="非剛性（ロジスティック成長）vs-剛性（急速緩和）の比較"><a class="docs-heading-anchor" href="#非剛性（ロジスティック成長）vs-剛性（急速緩和）の比較">非剛性（ロジスティック成長）vs 剛性（急速緩和）の比較</a><a id="非剛性（ロジスティック成長）vs-剛性（急速緩和）の比較-1"></a><a class="docs-heading-anchor-permalink" href="#非剛性（ロジスティック成長）vs-剛性（急速緩和）の比較" title="Permalink"></a></h3><p><code>DiffSol.Tsit45</code>（陽的 Runge-Kutta）と <code>DiffSol.Bdf</code>（陰的多段階法）を 両方の問題で比較します．</p><pre><code class="language-julia hljs">using DiffSol
+
+# 1. 非剛性: ロジスティック成長 y&#39; = 2y(1 - y/10), y(0) = 0.5
+ode_logistic = DiffSol.Ode(&quot;&quot;&quot;
+u { 0.5 }
+F { 2.0 * u * (1.0 - u / 10.0) }
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense, linear_solver = DiffSol.Lu)
+
+# 2. 剛性: 急速緩和 y&#39; = -1000(y - cos(t)) - sin(t), y(0) = 0
+ode_stiff = DiffSol.Ode(&quot;&quot;&quot;
+u { 0.0 }
+F { -1000.0 * (u - cos(t)) - sin(t) }
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense, linear_solver = DiffSol.Lu)
+
+for (label, ode, tf) in [(&quot;Non-stiff logistic&quot;, ode_logistic, 5.0),
+                         (&quot;Stiff relaxation&quot;, ode_stiff, 10.0)]
+    for solver in (DiffSol.Tsit45, DiffSol.Bdf)
+        ode.ode_solver = solver
+        sol = solve(ode, Float64[], tf)
+        println(rpad(label, 20), &quot; | &quot;, rpad(string(solver), 16),
+                &quot; | steps = &quot;, sol.nts, &quot; | y(tf) = &quot;, sol.ys[1, end])
+    end
+end</code></pre><ul><li><strong>非剛性問題</strong>では <code>DiffSol.Tsit45</code> が少ないステップ数・低コストで解けます．</li><li><strong>剛性問題</strong>では <code>DiffSol.Bdf</code> が安定性制約を受けないため，<code>DiffSol.Tsit45</code> より 1 桁以上少ないステップ数（例: BDF 約 188 ステップ vs Tsit45 約 2978 ステップ）で 高速に解けます．</li><li>剛性問題ではまず <code>DiffSol.Bdf</code> を試し，必要に応じて <code>DiffSol.TrBdf2</code> や <code>DiffSol.Esdirk34</code> を比較するのが実用的です．</li></ul><hr/><h2 id="2.-離散イベントと多段階ソルバ（BDF-vs-ESDIRK34）"><a class="docs-heading-anchor" href="#2.-離散イベントと多段階ソルバ（BDF-vs-ESDIRK34）">2. 離散イベントと多段階ソルバ（BDF vs ESDIRK34）</a><a id="2.-離散イベントと多段階ソルバ（BDF-vs-ESDIRK34）-1"></a><a class="docs-heading-anchor-permalink" href="#2.-離散イベントと多段階ソルバ（BDF-vs-ESDIRK34）" title="Permalink"></a></h2><p><code>DiffSol.Bdf</code> のような多段階法は過去数ステップの履歴を使って高次精度を達成します． しかし，離散イベントによる状態の不連続ジャンプが頻繁に起きると履歴が無効化され， 毎回 1 次からやり直す必要があります．これに対し <code>DiffSol.Esdirk34</code> や <code>DiffSol.TrBdf2</code> のような 1 段階陰的 Runge-Kutta 法は履歴を持たないため， ジャンプ直後から高次精度を維持できます．</p><h3 id="剛性スローマニホールド上の周期的ジャンプ"><a class="docs-heading-anchor" href="#剛性スローマニホールド上の周期的ジャンプ">剛性スローマニホールド上の周期的ジャンプ</a><a id="剛性スローマニホールド上の周期的ジャンプ-1"></a><a class="docs-heading-anchor-permalink" href="#剛性スローマニホールド上の周期的ジャンプ" title="Permalink"></a></h3><p>固有値 <span>$-1$</span> と <span>$-1000$</span>（剛性比 1000）を持つ系</p><p class="math-container">\[\begin{aligned}
+y_1&#39; &amp;= -y_1, \\
+y_2&#39; &amp;= 999 y_1 - 1000 y_2,
+\end{aligned}
+\qquad y(0) = \begin{pmatrix} 1 \\ 1 \end{pmatrix}\]</p><p>に対して，遅い固有ベクトル <span>$(1, 1)^T$</span> 方向のジャンプを時刻 <span>$t_k = 0.05 k$</span> で 繰り返し加えるベンチマークです．</p><pre><code class="language-julia hljs">using DiffSol
+
+# 10 回のイベント時刻で (1, 1) を加算するモデル
+ode = DiffSol.Ode(&quot;&quot;&quot;
+tevent_i { 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50 }
+u_i {
+    y1 = 1.0,
+    y2 = 1.0,
+}
+F_i {
+    -y1,
+    999.0 * y1 - 1000.0 * y2,
+}
+stop_i {
+    t - tevent_i,
+}
+reset_i {
+    y1 + 1.0,
+    y2 + 1.0,
+}
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense, linear_solver = DiffSol.Lu)
+
+ode.rtol = 1e-8
+ode.atol = 1e-10
+
+for solver in (DiffSol.Bdf, DiffSol.Esdirk34, DiffSol.TrBdf2)
+    ode.ode_solver = solver
+    sol = solve(ode, Float64[], 0.55)
+    println(rpad(string(solver), 16), &quot; | output points = &quot;, sol.nts,
+            &quot; | final = &quot;, Tuple(sol.ys[:, end]))
+end</code></pre><p>厳しい許容誤差で頻繁なイベントが起きる場合，<code>Esdirk34</code> が <code>Bdf</code> より大幅に 少ないステップで解けることがあります．一方，イベント後に急峻な過渡応答が励起される 問題では <code>Bdf</code> が有利な場合もあるため，両方を試して計測することを推奨します．</p><hr/><h2 id="3.-CPU-並列アンサンブル（多数の-ODE-を並列に解く）"><a class="docs-heading-anchor" href="#3.-CPU-並列アンサンブル（多数の-ODE-を並列に解く）">3. CPU 並列アンサンブル（多数の ODE を並列に解く）</a><a id="3.-CPU-並列アンサンブル（多数の-ODE-を並列に解く）-1"></a><a class="docs-heading-anchor-permalink" href="#3.-CPU-並列アンサンブル（多数の-ODE-を並列に解く）" title="Permalink"></a></h2><p>パラメータを変えながら同じ ODE を多数回解く（アンサンブル・モンテカルロ計算）場合， Julia のマルチスレッド（<code>julia -t auto</code>）で簡単に並列化できます．</p><p><strong>重要:</strong> 1 つの <code>DiffSol.Ode</code> インスタンスは内部状態や統計カウンタを書き換えるため， <strong>スレッド間で共有せず，スレッドごとに独立した <code>Ode</code> インスタンスを作成</strong>してください （Rust 版で <code>ThreadLocal</code> を使うのと同じ理由です）．</p><pre><code class="language-julia hljs">using DiffSol
+using Statistics
+
+const ENSEMBLE_CODE = &quot;&quot;&quot;
+in { r = 1.0 }
+k { 10.0 }
+u { 0.5 }
+F { r * u * (1.0 - u / k) }
+&quot;&quot;&quot;
+
+function run_ensemble(rs::Vector{Float64}, t_eval)
+    n_samples = length(rs)
+    n_times = length(t_eval)
+    trajectories = Matrix{Float64}(undef, n_times, n_samples)
+
+    # スレッドごとに専用の Ode を用意（コンパイルはスレッド数回のみ）
+    nthreads = Threads.maxthreadid()
+    odes = [DiffSol.Ode(ENSEMBLE_CODE;
+                matrix_type = DiffSol.NalgebraDense,
+                linear_solver = DiffSol.Lu,
+                ode_solver = DiffSol.Tsit45)
+            for _ in 1:nthreads]
+
+    Threads.@threads for i in 1:n_samples
+        tid = Threads.threadid()
+        sol = DiffSol.solve_dense(odes[tid], [rs[i]], t_eval)
+        @inbounds trajectories[:, i] .= view(sol.ys, 1, :)
+    end
+
+    # 各時刻の 5%, 50%, 95% 分位点を集計
+    q05 = [quantile(view(trajectories, j, :), 0.05) for j in 1:n_times]
+    q50 = [quantile(view(trajectories, j, :), 0.50) for j in 1:n_times]
+    q95 = [quantile(view(trajectories, j, :), 0.95) for j in 1:n_times]
+    return q05, q50, q95
+end
+
+# 対数正規分布に従う成長率で 1000 本のアンサンブルを実行
+rs = exp.(0.2 .* randn(1000))
+t_eval = collect(0.0:0.1:5.0)
+q05, q50, q95 = run_ensemble(rs, t_eval)
+println(&quot;t = &quot;, t_eval[end], &quot;: 5%/50%/95% = &quot;, (q05[end], q50[end], q95[end]))</code></pre><p>なお，Rust 版 <code>diffsol</code> に含まれる GPU 並列アンサンブルおよび時間並列（DEER）は Rust クレート側の機能であり，現在の <code>diffsol-c</code> / <code>DiffSol.jl</code> には公開されていません．</p><hr/><h2 id="4.-ベンチマーク"><a class="docs-heading-anchor" href="#4.-ベンチマーク">4. ベンチマーク</a><a id="4.-ベンチマーク-1"></a><a class="docs-heading-anchor-permalink" href="#4.-ベンチマーク" title="Permalink"></a></h2><p>上流の <a href="https://martinjrobins.github.io/diffsol/benchmarks/benchmarks.html">diffsol Benchmarks</a> および <a href="https://pydiffsol.readthedocs.io/en/latest/">pydiffsol</a> では，以下のライブラリと Lotka-Volterra や Robertson 剛性 DAE などの問題で性能比較が行われています．</p><ul><li><strong>SUNDIALS</strong>（C 実装の CVODE / IDA）</li><li><strong>Diffrax</strong>（JAX ベースの Python ODE/SDE ソルバ）</li><li><strong>CasADi</strong>（C++ 実装の数値最適化・ODE/DAE ライブラリ）</li></ul><p><code>DiffSol.jl</code> では DiffSL モデルを一度 <code>DiffSol.Ode(...)</code> で JIT コンパイルしておけば， 以降の <code>solve</code> / <code>solve_dense</code> 呼び出しはコンパイル時間を含まずネイティブコードで 実行されます．<code>BenchmarkTools.jl</code> などを使う際は，<code>Ode</code> の構築をベンチマークループの 外に出して計測してください．</p><pre><code class="language-julia hljs">using DiffSol
+
+# 1. モデルの構築（JIT コンパイル）はループの外で行う
+ode = DiffSol.Ode(&quot;&quot;&quot;
+a { 2.0/3.0 } b { 4.0/3.0 } c { 1.0 } d { 1.0 }
+u_i { y1 = 1, y2 = 1 }
+F_i { a * y1 - b * y1 * y2, c * y1 * y2 - d * y2 }
+&quot;&quot;&quot;; matrix_type = DiffSol.NalgebraDense, linear_solver = DiffSol.Lu, ode_solver = DiffSol.Bdf)
+
+# ウォームアップ後に計測
+solve(ode, Float64[], 40.0)
+@time solve(ode, Float64[], 40.0)</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../sensitivity/">« 感度解析とパラメータ推定</a><a class="docs-footer-nextpage" href="../api/">API リファレンス »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 28 November 2026 06:26">Saturday 28 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
