@@ -58,10 +58,10 @@ julia> DiffSol.default_jit_backend()
 
 ## LLVM を有効にする（感度解析・adjoint・シリアライズ）
 
-前向き感度 `DiffSol.solve_fwd_sens`，連続 adjoint
-`DiffSol.solve_continuous_adjoint`，離散 adjoint
-`DiffSol.solve_adjoint_fwd`/`DiffSol.solve_adjoint_bkwd`，および
-`DiffSol.to_json`/`DiffSol.from_json` は LLVM バックエンドが必要です．
+前向き感度 [`DiffSol.solve_fwd_sens`](@ref)，連続 adjoint
+[`DiffSol.solve_continuous_adjoint`](@ref)，離散 adjoint
+[`DiffSol.solve_adjoint_fwd`](@ref)/[`DiffSol.solve_adjoint_bkwd`](@ref)，および
+[`DiffSol.to_json`](@ref)/[`DiffSol.from_json`](@ref) は LLVM バックエンドが必要です．
 Cranelift は DiffSL が感度方程式の導出に使う自動微分と，JIT モジュールの
 シリアライズを実装していません．
 

@@ -1,7 +1,7 @@
 # pydiffsol との対応
 
 DiffSol.jl は，diffsol 同梱の Python バインディング
-[pydiffsol](https://github.com/martinjrobins/diffsol/tree/main/pydiffsol) と
+[pydiffsol](https://pydiffsol.readthedocs.io/en/latest/) と
 同じ設計を Julia に移植しています．このページでは，Python 版のドキュメントを
 読んだ人が Julia 版へ移行しやすいように，対応関係と違いをまとめます．
 
@@ -101,7 +101,7 @@ ode64 = DiffSol.Ode(code; scalar_type = Float64)   # Ode{Float64}
 ode32 = DiffSol.Ode(code; scalar_type = Float32)   # Ode{Float32}
 
 ode32 isa DiffSol.Ode{Float32}
-solution32 = solve(ode32, params, 0.4)
+solution32 = solve(ode32, [2.0], 0.4)
 solution32 isa Solution{Float32}
 ```
 
@@ -138,7 +138,7 @@ pydiffsol の wheel は環境によって LLVM 機能の有無が変わります
 同じで，デフォルトの Cranelift ビルドでは `solve_fwd_sens`，adjoint，
 `to_json`/`from_json` は使えません．`DiffSol.sensitivities_supported()` と
 `DiffSol.serialization_supported()` で確認してください．有効化の手順は
-[インストール](@ref) を参照してください．
+[インストール](installation.md) を参照してください．
 
 ### 公開する名前は最小限
 
@@ -160,11 +160,11 @@ pydiffsol の wheel は環境によって LLVM 機能の有無が変わります
 - 利用者定義の非線形・線形ソルバ
 
 DiffSL の質量行列，`stop`/`reset` イベント，`out` 出力方程式は DSL 経由で
-利用できます．詳しくは [使い方](@ref) と [例](@ref) を参照してください．
+利用できます．詳しくは [使い方](usage.md) と [モデリングと例](examples.md) を参照してください．
 
 ## 参考リンク
 
-- [pydiffsol ドキュメント](https://pydiffsol.readthedocs.io/)
+- [pydiffsol ドキュメント](https://pydiffsol.readthedocs.io/en/latest/)
 - [diffsol リポジトリ](https://github.com/martinjrobins/diffsol)
 - [DiffSL ドキュメント](https://martinjrobins.github.io/diffsl/)
 - [Modelling with Diffsol](https://martinjrobins.github.io/diffsol/)
